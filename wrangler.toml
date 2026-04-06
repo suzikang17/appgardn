@@ -1,0 +1,10 @@
+name = "appgardn-router"
+main = "src/worker.js"
+compatibility_date = "2024-01-01"
+
+[vars]
+MAIN_SITE = "https://appgardn.com"
+
+[[kv_namespaces]]
+binding = "ROUTES"
+id = "8bda21a5e327405287985ce3e0598a7c"
