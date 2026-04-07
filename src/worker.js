@@ -17,7 +17,23 @@ export default {
 
     // API routes for registration + auth
     if (subdomain === 'api') {
-      return handleApi(request, env);
+      // Handle CORS preflight
+      if (request.method === 'OPTIONS') {
+        return new Response(null, {
+          headers: corsHeaders(request),
+        });
+      }
+      const response = await handleApi(request, env);
+      // Add CORS headers to all API responses
+      const headers = new Headers(response.headers);
+      for (const [k, v] of Object.entries(corsHeaders(request))) {
+        headers.set(k, v);
+      }
+      return new Response(response.body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers,
+      });
     }
 
     // Extract app name from first path segment
@@ -35,23 +51,65 @@ export default {
 
     // If no app found, check if this is an asset request from a proxied app
     if (!upstream) {
+      // 1. Try referer header
       const referer = request.headers.get('Referer');
       if (referer) {
-        const refUrl = new URL(referer);
-        const refParts = refUrl.pathname.split('/').filter(Boolean);
-        const refApp = refParts[0];
-        if (refApp) {
-          const refKey = `${subdomain}/${refApp}`;
-          const refUpstream = await env.ROUTES.get(refKey);
-          if (refUpstream) {
-            const assetUrl = refUpstream.replace(/\/$/, '') + url.pathname + (url.search || '');
+        try {
+          const refUrl = new URL(referer);
+          const refParts = refUrl.pathname.split('/').filter(Boolean);
+          const refApp = refParts[0];
+          if (refApp) {
+            const refKey = `${subdomain}/${refApp}`;
+            const refUpstream = await env.ROUTES.get(refKey);
+            if (refUpstream) {
+              const assetUrl = refUpstream.replace(/\/$/, '') + url.pathname + (url.search || '');
+              const proxyHeaders = new Headers(request.headers);
+              proxyHeaders.set('Host', new URL(refUpstream).host);
+              return fetch(new Request(assetUrl, {
+                method: request.method,
+                headers: proxyHeaders,
+                redirect: 'manual',
+              }));
+            }
+          }
+        } catch {}
+      }
+
+      // 2. For framework paths like /_next/, check cookie first, then try all apps
+      if (appName.startsWith('_next') || appName.startsWith('__next')) {
+        const cookies = parseCookies(request.headers.get('Cookie') || '');
+        const cookieApp = cookies['appgardn_app'];
+
+        // Try cookie app first
+        if (cookieApp) {
+          const cookieUpstream = await env.ROUTES.get(`${subdomain}/${cookieApp}`);
+          if (cookieUpstream) {
+            const assetUrl = cookieUpstream.replace(/\/$/, '') + url.pathname + (url.search || '');
             const proxyHeaders = new Headers(request.headers);
-            proxyHeaders.set('Host', new URL(refUpstream).host);
-            return fetch(new Request(assetUrl, {
+            proxyHeaders.set('Host', new URL(cookieUpstream).host);
+            const res = await fetch(new Request(assetUrl, {
               method: request.method,
               headers: proxyHeaders,
               redirect: 'manual',
             }));
+            if (res.status === 200) return res;
+          }
+        }
+
+        // Fallback: try all apps for this subdomain
+        const userApps = JSON.parse((await env.ROUTES.get(`_user:${subdomain}`)) || '[]');
+        for (const app of userApps) {
+          const tryUpstream = await env.ROUTES.get(`${subdomain}/${app}`);
+          if (tryUpstream) {
+            const assetUrl = tryUpstream.replace(/\/$/, '') + url.pathname + (url.search || '');
+            const proxyHeaders = new Headers(request.headers);
+            proxyHeaders.set('Host', new URL(tryUpstream).host);
+            const res = await fetch(new Request(assetUrl, {
+              method: request.method,
+              headers: proxyHeaders,
+              redirect: 'manual',
+            }));
+            if (res.status === 200) return res;
           }
         }
       }
@@ -61,10 +119,17 @@ export default {
       });
     }
 
-    // Strip the app name prefix, forward the rest
-    const remainingPath = '/' + pathParts.slice(1).join('/');
+    // Check if this app uses basePath mode (full path forwarding)
+    const appMode = await env.ROUTES.get(`${key}:mode`);
+    const useBasePath = appMode === 'basepath';
+
+    // basePath mode: forward full path including app prefix
+    // default mode: strip the app prefix, forward the rest
+    const forwardPath = useBasePath
+      ? url.pathname
+      : '/' + pathParts.slice(1).join('/');
     const search = url.search || '';
-    const upstreamUrl = upstream.replace(/\/$/, '') + remainingPath + search;
+    const upstreamUrl = upstream.replace(/\/$/, '') + forwardPath + search;
 
     // Proxy the request
     const proxyHeaders = new Headers(request.headers);
@@ -83,24 +148,8 @@ export default {
 
     const response = await fetch(proxyRequest);
 
-    // If HTML response, rewrite asset paths to include app prefix
+    // Pass through response — apps using basePath handle their own asset paths
     const contentType = response.headers.get('Content-Type') || '';
-    if (contentType.includes('text/html')) {
-      const html = await response.text();
-      const prefix = `/${appName}/`;
-      const re = new RegExp(`(src|href)="\/(?!${appName}\/)`, 'g');
-      const rewritten = html.replace(re, `$1="${prefix}`);
-      const newHeaders = new Headers(response.headers);
-      newHeaders.set('X-Served-By', 'appgardn');
-      newHeaders.delete('x-frame-options');
-      newHeaders.delete('content-encoding');
-      newHeaders.delete('content-length');
-      return new Response(rewritten, {
-        status: response.status,
-        statusText: response.statusText,
-        headers: newHeaders,
-      });
-    }
 
     const newHeaders = new Headers(response.headers);
     newHeaders.set('X-Served-By', 'appgardn');
@@ -264,6 +313,56 @@ async function handleApi(request, env) {
 
   // ─── Protected routes (session required) ───
 
+  // POST /claim-namespace — claim a custom namespace
+  if (request.method === 'POST' && path === '/claim-namespace') {
+    const session = await getSession(request, env);
+    if (!session) {
+      return jsonResponse({ error: 'Login required' }, 401);
+    }
+
+    const { namespace } = await request.json();
+    if (!namespace || !/^[a-z0-9-]+$/.test(namespace) || namespace.length < 2 || namespace.length > 30) {
+      return jsonResponse({ error: 'Namespace must be 2-30 chars, lowercase alphanumeric with hyphens' }, 400);
+    }
+
+    const reserved = ['api', 'www', 'appgardn', 'admin', 'app', 'help', 'support'];
+    if (reserved.includes(namespace)) {
+      return jsonResponse({ error: 'That namespace is reserved' }, 400);
+    }
+
+    const existingOwner = await env.ROUTES.get(`_owner:${namespace}`);
+    if (existingOwner && existingOwner !== String(session.github_id)) {
+      return jsonResponse({ error: 'Namespace already claimed by another user' }, 409);
+    }
+
+    // Claim the namespace
+    await env.ROUTES.put(`_owner:${namespace}`, String(session.github_id));
+
+    // Track which namespaces this user owns
+    const userNamespaces = JSON.parse((await env.ROUTES.get(`_namespaces:${session.github_id}`)) || '[]');
+    if (!userNamespaces.includes(namespace)) {
+      userNamespaces.push(namespace);
+      await env.ROUTES.put(`_namespaces:${session.github_id}`, JSON.stringify(userNamespaces));
+    }
+
+    return jsonResponse({ claimed: true, namespace, domain: `${namespace}.appgardn.com` });
+  }
+
+  // GET /my-namespaces — list namespaces owned by current user
+  if (request.method === 'GET' && path === '/my-namespaces') {
+    const session = await getSession(request, env);
+    if (!session) {
+      return jsonResponse({ error: 'Login required' }, 401);
+    }
+
+    const namespaces = JSON.parse((await env.ROUTES.get(`_namespaces:${session.github_id}`)) || '[]');
+    // Include github username as a default namespace
+    if (!namespaces.includes(session.username)) {
+      namespaces.unshift(session.username);
+    }
+    return jsonResponse({ namespaces });
+  }
+
   // POST /register — register an app
   if (request.method === 'POST' && path === '/register') {
     const session = await getSession(request, env);
@@ -271,8 +370,8 @@ async function handleApi(request, env) {
       return jsonResponse({ error: 'Login required. Visit https://api.appgardn.com/auth/login' }, 401);
     }
 
-    const { app, upstream } = await request.json();
-    const username = session.username;
+    const { namespace, app, upstream, mode } = await request.json();
+    const username = namespace || session.username;
 
     if (!app || !upstream) {
       return jsonResponse({ error: 'app and upstream are required' }, 400);
@@ -291,11 +390,23 @@ async function handleApi(request, env) {
     // Verify user owns this namespace
     const owner = await env.ROUTES.get(`_owner:${username}`);
     if (owner && owner !== String(session.github_id)) {
-      return jsonResponse({ error: 'Username claimed by another account' }, 403);
+      return jsonResponse({ error: 'You don\'t own this namespace' }, 403);
+    }
+
+    // Auto-claim if not yet claimed (for their github username)
+    if (!owner) {
+      await env.ROUTES.put(`_owner:${username}`, String(session.github_id));
     }
 
     const key = `${username}/${app}`;
     await env.ROUTES.put(key, upstream);
+
+    // Store mode (basepath or default)
+    if (mode === 'basepath') {
+      await env.ROUTES.put(`${key}:mode`, 'basepath');
+    } else {
+      await env.ROUTES.delete(`${key}:mode`);
+    }
 
     const userApps = JSON.parse((await env.ROUTES.get(`_user:${username}`)) || '[]');
     if (!userApps.includes(app)) {
@@ -307,6 +418,7 @@ async function handleApi(request, env) {
       registered: true,
       domain: `${username}.appgardn.com/${app}`,
       upstream,
+      mode: mode || 'default',
     });
   }
 
@@ -403,9 +515,110 @@ function landingPage(session) {
         <img src="${session.avatar}" width="32" height="32" style="border-radius:50%;vertical-align:middle" />
         <strong>${session.username}</strong>
         <a href="https://api.appgardn.com/auth/logout" class="btn btn-secondary">Logout</a>
-        <br><br>
-        <p>Your namespace: <a href="https://${session.username}.appgardn.com"><code>${session.username}.appgardn.com</code></a></p>
-      </div>`
+      </div>
+      <div class="namespace-section">
+        <h3>Your Namespaces</h3>
+        <div id="namespaces">Loading...</div>
+        <div style="margin-top:16px">
+          <input type="text" id="ns-input" placeholder="claim a namespace (e.g. sk)" style="padding:8px 12px;border:2px solid #e5e7eb;border-radius:8px;font-size:0.95rem;width:200px" />
+          <button onclick="claimNs()" class="btn" style="padding:8px 16px;font-size:0.85rem;margin-left:8px;vertical-align:middle">Claim</button>
+          <span id="ns-status" style="margin-left:8px;font-size:0.85rem"></span>
+        </div>
+      </div>
+      <script>
+        async function loadNamespaces() {
+          const res = await fetch('https://api.appgardn.com/my-namespaces', { credentials: 'include' });
+          const data = await res.json();
+          const el = document.getElementById('namespaces');
+          if (data.namespaces && data.namespaces.length) {
+            el.innerHTML = data.namespaces.map(ns =>
+              '<a href="https://' + ns + '.appgardn.com" style="display:inline-block;background:#f3f4f6;padding:6px 14px;border-radius:20px;margin:4px;text-decoration:none;color:#1e1e1e;font-size:0.9rem">' + ns + '.appgardn.com</a>'
+            ).join('');
+          } else {
+            el.textContent = 'No namespaces yet. Claim one below!';
+          }
+        }
+        async function claimNs() {
+          const ns = document.getElementById('ns-input').value.toLowerCase().trim();
+          const status = document.getElementById('ns-status');
+          if (!ns) return;
+          status.textContent = '...';
+          const res = await fetch('https://api.appgardn.com/claim-namespace', {
+            method: 'POST', credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ namespace: ns })
+          });
+          const data = await res.json();
+          if (data.claimed) {
+            status.textContent = 'Claimed!';
+            status.style.color = '#16a34a';
+            document.getElementById('ns-input').value = '';
+            loadNamespaces();
+          } else {
+            status.textContent = data.error || 'Failed';
+            status.style.color = '#dc2626';
+          }
+        }
+        loadNamespaces();
+        async function loadApps() {
+          const res = await fetch('https://api.appgardn.com/my-namespaces', { credentials: 'include' });
+          const data = await res.json();
+          const sel = document.getElementById('reg-ns');
+          sel.innerHTML = '';
+          (data.namespaces || []).forEach(ns => {
+            const opt = document.createElement('option');
+            opt.value = ns; opt.textContent = ns + '.appgardn.com';
+            sel.appendChild(opt);
+          });
+          // Load apps for each namespace
+          const appsEl = document.getElementById('my-apps');
+          let html = '';
+          for (const ns of (data.namespaces || [])) {
+            const r = await fetch('https://api.appgardn.com/apps/' + ns);
+            const d = await r.json();
+            if (d.apps && d.apps.length) {
+              d.apps.forEach(a => {
+                html += '<div style="display:flex;align-items:center;justify-content:space-between;background:#f3f4f6;padding:8px 14px;border-radius:10px;margin:6px 0">' +
+                  '<div><a href="https://' + a.url + '" style="font-weight:500;color:#1e1e1e;text-decoration:none">' + a.url + '</a>' +
+                  '<span style="color:#9ca3af;font-size:0.8rem;margin-left:8px">→ ' + a.upstream + '</span></div>' +
+                  '<button onclick="deleteApp(\\'' + ns + '\\',\\'' + a.app + '\\')" style="background:none;border:none;color:#dc2626;cursor:pointer;font-size:0.85rem">remove</button></div>';
+              });
+            }
+          }
+          appsEl.innerHTML = html || '<p style="color:#9ca3af">No apps registered yet.</p>';
+        }
+        async function registerApp() {
+          const ns = document.getElementById('reg-ns').value;
+          const app = document.getElementById('reg-app').value.toLowerCase().trim();
+          const upstream = document.getElementById('reg-upstream').value.trim();
+          const status = document.getElementById('reg-status');
+          if (!app || !upstream) { status.textContent = 'Fill in all fields'; status.style.color = '#dc2626'; return; }
+          status.textContent = '...';
+          const res = await fetch('https://api.appgardn.com/register', {
+            method: 'POST', credentials: 'include',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ namespace: ns, app, upstream })
+          });
+          const data = await res.json();
+          if (data.registered) {
+            status.innerHTML = '<span style="color:#16a34a">Live at <a href="https://' + data.domain + '">' + data.domain + '</a></span>';
+            document.getElementById('reg-app').value = '';
+            document.getElementById('reg-upstream').value = '';
+            loadApps();
+          } else {
+            status.textContent = data.error || 'Failed';
+            status.style.color = '#dc2626';
+          }
+        }
+        async function deleteApp(ns, app) {
+          if (!confirm('Remove ' + ns + '/' + app + '?')) return;
+          await fetch('https://api.appgardn.com/apps/' + ns + '/' + app, {
+            method: 'DELETE', credentials: 'include'
+          });
+          loadApps();
+        }
+        loadApps();
+      </script>`
     : `<a href="https://api.appgardn.com/auth/login" class="btn">Sign in with GitHub</a>`;
 
   return `<!DOCTYPE html>
@@ -433,34 +646,51 @@ function landingPage(session) {
 
   ${authSection}
 
+  ${session ? `
+  <h2>Register an App</h2>
+  <div style="background:#f9fafb;padding:20px;border-radius:12px;margin:16px 0">
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:end">
+      <div>
+        <label style="display:block;font-size:0.8rem;color:#6b7280;margin-bottom:4px">Namespace</label>
+        <select id="reg-ns" style="padding:8px 12px;border:2px solid #e5e7eb;border-radius:8px;font-size:0.95rem"></select>
+      </div>
+      <div>
+        <label style="display:block;font-size:0.8rem;color:#6b7280;margin-bottom:4px">App name</label>
+        <input type="text" id="reg-app" placeholder="my-app" style="padding:8px 12px;border:2px solid #e5e7eb;border-radius:8px;font-size:0.95rem;width:140px" />
+      </div>
+      <div style="flex:1;min-width:200px">
+        <label style="display:block;font-size:0.8rem;color:#6b7280;margin-bottom:4px">Upstream URL</label>
+        <input type="text" id="reg-upstream" placeholder="https://my-app.vercel.app" style="padding:8px 12px;border:2px solid #e5e7eb;border-radius:8px;font-size:0.95rem;width:100%" />
+      </div>
+      <button onclick="registerApp()" class="btn" style="padding:8px 16px;font-size:0.85rem;margin:0;vertical-align:middle">Register</button>
+    </div>
+    <div id="reg-status" style="margin-top:8px;font-size:0.85rem"></div>
+  </div>
+
+  <h2>Your Apps</h2>
+  <div id="my-apps">Loading...</div>
+  ` : `
   <h2>How it works</h2>
   <ol>
     <li>Sign in with GitHub</li>
-    <li>Your GitHub username becomes your namespace</li>
+    <li>Claim a custom namespace (or use your GitHub username)</li>
     <li>Add your app's deploy URL (Vercel, Railway, anywhere)</li>
-    <li>Your app is live at <code>username.appgardn.com/app-name</code></li>
+    <li>Your app is live at <code>namespace.appgardn.com/app-name</code></li>
   </ol>
-
-  <h2>API</h2>
-  <pre>
-# Register an app (requires login cookie or session)
-curl -X POST https://api.appgardn.com/register \\
-  -H "Content-Type: application/json" \\
-  -b "appgardn_session=YOUR_TOKEN" \\
-  -d '{"app":"my-app","upstream":"https://my-app.up.railway.app"}'
-
-# List apps (public)
-curl https://api.appgardn.com/apps/sk
-
-# Remove an app (requires login)
-curl -X DELETE https://api.appgardn.com/apps/sk/my-app \\
-  -b "appgardn_session=YOUR_TOKEN"</pre>
-
-  <div class="example">
-    <p>Example: <a href="https://sk.appgardn.com/manual-kb">sk.appgardn.com/manual-kb</a></p>
-  </div>
+  `}
 </body>
 </html>`;
+}
+
+function corsHeaders(request) {
+  const origin = request.headers.get('Origin') || '';
+  const allowed = origin.endsWith('.appgardn.com') || origin === 'https://appgardn.com';
+  return {
+    'Access-Control-Allow-Origin': allowed ? origin : 'https://appgardn.com',
+    'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Allow-Credentials': 'true',
+  };
 }
 
 function jsonResponse(data, status = 200) {
