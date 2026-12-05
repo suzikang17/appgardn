@@ -1,3 +1,5 @@
+> Historical design notes. Current source includes authentication and a registration UI, but does not rewrite HTML. Use [the namespace contract](namespaces.md) for new apps; hosting limits and prices below are historical, not current guarantees.
+
 # How appgardn Works: Building a Subdomain Routing Platform From Scratch
 
 I wanted a way to give my projects clean URLs under one domain. Instead of remembering `manual-kb-production.up.railway.app`, I wanted `sk.appgardn.com/manual-kb`. And I wanted anyone else to be able to do the same — claim a username, link their apps, done.
