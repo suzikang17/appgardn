@@ -117,17 +117,20 @@ function slugFromTitle(selector, key, manual) {
   };
 }
 function create(seed) {
+  const first = seed?.slug === 'vinyl-console-finder' ? 'vinyl' : seed ? 'guide' : 'blank';
   modal(
     seed ? 'Start a site from this idea' : 'New site',
     input('Site name', 'name', seed?.title ?? '', 'e.g. The Listening Room') +
       input('URL slug', 'slug', seed?.slug ?? '', 'the-listening-room') +
       area('What will visitors find here?', 'description', seed?.summary ?? '', 3) +
-      select('Start with', 'template', 'blank', {
-        blank: 'Blank site',
+      select('Start with', 'template', first, {
+        guide: 'Generate a decision guide with AI',
+        vinyl: 'Vinyl finder · 6 consoles + setup guides',
+        blank: 'Blank landing page',
         style: 'Current design, empty pages',
-        copy: 'Copy current site and pages',
+        ...(!seed && site.slug !== 'niche-explorer' ? { copy: 'Duplicate all pages and tools' } : {}),
       }) +
-      '<p class="hint">A single page is enough to start. Add entries to turn it into a searchable directory. Saved locally until you publish.</p>',
+      '<p class="hint" id="generator-info"></p>',
     'Create site',
     async (data) => {
       const next = blank(data.name.trim(), data.description.trim());
@@ -142,12 +145,36 @@ function create(seed) {
         }[seed.category];
         if (Array.isArray(style)) [next.motif, next.palette] = style;
       }
-      if (data.template !== 'blank')
+      if (['copy', 'style'].includes(data.template))
         Object.assign(next, { palette: site.palette, motif: site.motif, heading: site.heading });
-      if (data.template === 'copy') next.pages = structuredClone(site.pages);
+      if (data.template === 'copy')
+        Object.assign(next, {
+          pages: structuredClone(site.pages),
+          finder: structuredClone(site.finder),
+          question: site.question,
+        });
+      if (sites.some((s) => s.slug === next.slug))
+        throw Error('That site already exists. Choose a different URL slug.');
       validate(next);
       if (current() && dirty()) await save();
-      await post('save', { site: next });
+      if (['vinyl', 'guide'].includes(data.template)) {
+        const label = $('#submit').textContent;
+        $('#submit').textContent = 'Creating draft…';
+        $('#close').disabled = true;
+        dialog.oncancel = (e) => e.preventDefault();
+        try {
+          const result = await post('generate', {
+            site: next,
+            kind: data.template,
+            confirm: data.template === 'guide' ? 'generate-guide' : undefined,
+          });
+          Object.assign(next, result.site);
+        } finally {
+          $('#submit').textContent = label;
+          $('#close').disabled = false;
+          if (sites.length) dialog.oncancel = null;
+        }
+      } else await post('save', { site: next });
       sites.push(next);
       $('#close').hidden = false;
       dialog.oncancel = null;
@@ -155,7 +182,34 @@ function create(seed) {
       toast('Created ' + next.name);
     },
   );
+  const choice = $('#fields select[name=template]');
+  function explain() {
+    $('#generator-info').textContent = {
+      guide:
+        'Sends only your site name and brief to the OpenAI API. Usage charges apply. Creates six draft articles with topic filters. Review before publishing. Custom apps and live product research require separate work.',
+      vinyl:
+        'Includes a measurement tool, six products with manufacturer links and three guides. Runs locally without AI.',
+      blank: 'Start with a title and description only.',
+      style: 'Reuse the design. Write your own content.',
+      copy: 'Copies all existing pages and tools, even when you change the name.',
+    }[choice.value];
+    $('#submit').textContent = choice.value === 'guide' ? 'Generate with OpenAI API' : 'Create site';
+  }
+  choice.onchange = explain;
+  explain();
   slugFromTitle('#fields', 'name', false);
+  if (!seed) {
+    let selected = false;
+    choice.onchange = () => {
+      selected = true;
+      explain();
+    };
+    $('#fields [name=name]').addEventListener('input', (e) => {
+      if (selected) return;
+      choice.value = /vinyl console finder/i.test(e.target.value) ? 'vinyl' : 'blank';
+      explain();
+    });
+  }
 }
 function importPages() {
   modal(
@@ -261,6 +315,10 @@ function draw() {
   } else if (tab === 'pages') {
     form.innerHTML =
       `<div class="row"><h2>Pages (${site.pages.length})</h2><button id="add">＋ Add page</button></div>` +
+      (site.finder
+        ? '<button class="full" id="catalog">Edit console catalog</button><p class="hint">These measurements drive the finder. The pages below are separate setup guides.</p>'
+        : '') +
+      (site.question !== undefined ? input('Filter question', 'question', site.question) : '') +
       input('Section title', 'heading', site.heading) +
       '<p class="hint">Each entry gets its own page. Categories become filters on the homepage.</p>' +
       site.pages
@@ -337,6 +395,25 @@ form.onclick = (e) => {
   if (b.dataset.seed !== undefined) create(site.pages[Number(b.dataset.seed)]);
   if (b.dataset.index !== undefined) edit(Number(b.dataset.index));
   if (b.id === 'add') edit(-1);
+  if (b.id === 'catalog') {
+    modal(
+      'Console catalog',
+      area(
+        'Product dimensions in inches, record capacities and source links',
+        'products',
+        JSON.stringify(site.finder.products, null, 2),
+        18,
+      ),
+      'Apply changes',
+      ({ products }) => {
+        const next = { ...site, finder: { products: JSON.parse(products) } };
+        validate(next);
+        site = next;
+        draw();
+        update();
+      },
+    );
+  }
   if (b.id === 'import') importPages();
   if (['build', 'check'].includes(b.id)) release(b.id).catch((e) => toast(e.message, true));
 };
@@ -400,7 +477,8 @@ try {
     dialog.oncancel = (e) => e.preventDefault();
   } else
     switchTo(
-      sites.find((s) => s.slug === localStorage.lastSite) ??
+      sites.find((s) => s.slug === new URLSearchParams(location.search).get('site')) ??
+        sites.find((s) => s.slug === localStorage.lastSite) ??
         sites.find((s) => s.slug === 'niche-explorer') ??
         sites[0],
     );

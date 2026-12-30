@@ -10,7 +10,7 @@ export const root = fileURLToPath(new URL('../../', import.meta.url));
 export const dataDir = path.join(root, 'sites');
 export const assets = Object.fromEntries(
   await Promise.all(
-    ['style.css', 'explore.js'].map(async (name) => [
+    ['style.css', 'explore.js', 'fit.css', 'fit.js'].map(async (name) => [
       name,
       await readFile(path.join(root, 'studio', name), 'utf8'),
     ]),

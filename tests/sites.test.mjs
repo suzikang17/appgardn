@@ -72,3 +72,44 @@ test('account selection fails closed on a subdomain mismatch', async () => {
   assert.equal(await resolveAccount('appgardn', read, request, ''), b);
   await assert.rejects(resolveAccount('appgardn', read, request, a));
 });
+import { generate } from '../scripts/sites/generate.mjs';
+test('finder preset generates its own portable site and rejects source content', async () => {
+  const s = await generate(blank('Vinyl console finder'), 'vinyl');
+  await assert.rejects(generate(sample, 'vinyl'));
+  for (const slug of ['vinyl-console-finder', 'renamed', 'standalone']) {
+    const site = { ...s, slug, target: slug === 'standalone' ? 'workers' : 'garden' };
+    const page = files(site, assets).get('index.html');
+    assert.ok(!page.includes('Marfa') && !page.includes('idea library'));
+    assert.ok(page.includes(address(site).base + 'fit.js'));
+    assert.equal(s.finder.products.length, 6);
+  }
+});
+test('AI guide only receives the brief and cannot set the destination or leak HTML', async () => {
+  const s = blank('Paper shapes', 'Help me choose a fold');
+  const draft = await generate(
+    s,
+    'guide',
+    async (url, opts) => {
+      assert.deepEqual(JSON.parse(JSON.parse(opts.body).input), { title: s.name, brief: s.description });
+      const guide = {
+        ...sample,
+        slug: 'wrong',
+        target: 'domain',
+        question: 'Choose a goal',
+        description: '<script>alert(1)</script>',
+      };
+      return Response.json({
+        status: 'completed',
+        output: [{ content: [{ type: 'output_text', text: JSON.stringify(guide) }] }],
+      });
+    },
+    'fixture',
+  );
+  assert.equal(draft.slug, s.slug);
+  assert.equal(draft.target, s.target);
+  assert.ok(!files(draft, assets).get('index.html').includes('<script>alert(1)'));
+  await assert.rejects(
+    generate(s, 'guide', () => {}, ''),
+    /OPENAI_API_KEY/,
+  );
+});

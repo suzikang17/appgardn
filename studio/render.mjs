@@ -1,4 +1,5 @@
 import { palettes, address, validate } from './model.mjs';
+import { vinyl } from './finder.mjs';
 import { art } from './art.mjs';
 export const esc = (value) =>
   String(value).replace(
@@ -17,7 +18,7 @@ function library(s, root) {
   const categories = [...new Set(s.pages.map((p) => p.category))];
   return `<section id="library"><div class="bar"><h2>${esc(s.heading)} <small>${s.pages.length}</small></h2>
   <label class="search" hidden><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" placeholder="Search entries" aria-label="Search entries"></label></div>
-  <div class="filters" hidden><button aria-pressed="true">All</button>${categories.map((c) => `<button aria-pressed="false" data-category="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+  ${s.question ? '<p style="margin-top:1em">' + esc(s.question) + '</p>' : ''}<div class="filters" hidden><button aria-pressed="true">All</button>${categories.map((c) => `<button aria-pressed="false" data-category="${esc(c)}">${esc(c)}</button>`).join('')}</div>
   <div class="cards">${s.pages.map((p, i) => `<a class="card" href="${root}${p.slug}" data-tag="${esc(p.category)}"><div class="eyebrow"><span>${String(i + 1).padStart(2, '0')} &nbsp; / &nbsp; ${esc(p.category)}</span>${arrow}</div><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p></a>`).join('')}</div>
   <p role="status" id="empty" hidden>No matches. Try another search or category.</p></section>`;
 }
@@ -78,9 +79,10 @@ export function render(
   <script type="application/ld+json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`
   }
   <link rel="icon" href="${root}icon.svg"><link rel="stylesheet" href="${root}style.css">
+  ${s.finder && !page && !missing ? '<link rel="stylesheet" href="' + root + 'fit.css"><script defer src="' + root + 'fit.js"></script>' : ''}
   <style>:root{--tint:${tint};--ink:${ink};--paper:${paper};--accent:${accent}}</style></head>
   <body><header><a class="brand" href="${root}">${mark}${esc(s.name)}</a>${s.pages.length ? `<a href="${root}#library">${esc(s.heading)} ↓</a>` : ''}</header>
-  <main>${missing ? `<article><h1>Page not found</h1><a href="${root}">Back to ${esc(s.name)}</a></article>` : page ? article(page, s, root) : `<section class="hero${s.motif === 'None' ? ' plain' : ''}"><div><h1>${esc(s.name)}</h1><p>${esc(s.description)}</p>${button(s.link, s.cta)}</div>${art(s.motif)}</section>${library(s, root)}`}</main>
+  <main>${missing ? `<article><h1>Page not found</h1><a href="${root}">Back to ${esc(s.name)}</a></article>` : page ? article(page, s, root) : `<section class="hero${s.motif === 'None' ? ' plain' : ''}"><div><h1>${esc(s.name)}</h1><p>${esc(s.description)}</p>${button(s.link, s.cta)}</div>${art(s.motif)}</section>${s.finder ? vinyl(s.finder, esc) : ''}${library(s, root)}`}</main>
   <footer><span>${esc(s.name)}</span><a href="${root}">Home ↑</a></footer>
   ${!missing && !page && s.pages.length ? `<script src="${root}explore.js" defer></script>` : ''}</body></html>`;
 }
@@ -109,6 +111,6 @@ export function files(s, assets, previewRoot) {
         .replace('currentColor', palettes[s.palette][0])
         .replace('<path', `<rect width="24" height="24" rx="5" fill="${palettes[s.palette][1]}"/><path`),
     ],
-    ...Object.entries(assets),
+    ...Object.entries(assets).filter(([key]) => s.finder || !key.startsWith('fit.')),
   ]);
 }

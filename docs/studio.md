@@ -51,3 +51,13 @@ An optional `slug` overrides the URL generated from the title. An optional `link
 The source of truth is `sites/<slug>.json`. Keep a backup or commit your drafts privately. File edits made outside Studio require a refresh. Generated files in `dist/sites/<slug>/dist/` are disposable. Each rebuild replaces that output directory. The adjacent wrangler.json targets that site alone. A different static host needs extensionless routes serving matching .html files and a real 404 response.
 
 Search, category filters and links run in the browser. The published site contains HTML, CSS, JavaScript, an SVG icon, sitemap and robots file. No Studio service, API key, database or paid content model is required to serve it. Search engines decide whether and when to index pages. To build an interactive React app, follow the app starter in the root README.
+
+## Creating from an idea
+
+From Niche Explorer, choose **Pages → New site ↗** on a single idea. The six idea-library pages never come along. Use a new URL slug if you already created that site.
+
+- **Vinyl finder** builds locally from a curated catalog and three guides. Edit product measurements and maker links under **Pages → Edit console catalog**. Capacities are approximate. Most published dimensions describe the exterior. Verify usable shelf space separately.
+- **Generate a decision guide with AI** sends the title and brief to the OpenAI Responses API when you click **Generate with OpenAI API**. This uses a separately billed API account. Set OPENAI_API_KEY in the server environment. APPGARDN_MODEL can override the default gpt-6.3-astra model. Review the six articles before publishing. It generates topical articles and filters. It does not research current inventory, invent custom software or deploy the draft.
+- **Blank landing page** and **Current design, empty pages** start with zero entries. Duplicating content is a separate option outside the idea library.
+
+The CLI supports `npm run site -- new "My record console" --generate vinyl` and `--generate guide` (billable). Open `/draft/<slug>/` in Studio to review a saved draft. Check the site title, preview, destinations and every page before publishing.

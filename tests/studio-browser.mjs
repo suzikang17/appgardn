@@ -36,6 +36,17 @@ try {
   await btn('Create site').click();
   await expect(heading('Vinyl console finder')).toBeVisible();
   await expect(page.locator('[name=motif]')).toHaveValue('Records');
+  await expect(f.locator('.product:visible')).toHaveCount(6);
+  await expect(f.getByText('A weekend in Marfa')).toHaveCount(0);
+  await f.getByLabel('Deck width').fill('18');
+  await f.getByLabel('Depth needed').fill('15');
+  await f.getByLabel('Wall width').fill('48');
+  await f.getByLabel('LPs to store').fill('150');
+  await expect(f.locator('.product:visible')).toHaveCount(2);
+  await f.getByLabel('Extra width').fill('18');
+  await expect(f.locator('#none-fit')).toBeVisible();
+  await f.getByRole('button', { name: 'Reset' }).click();
+  await expect(f.locator('.product:visible')).toHaveCount(6);
   await btn('Pages').click();
   await btn('＋ Add page').click();
   await page.getByLabel('Page title').fill('A narrow shelf');
@@ -53,12 +64,12 @@ try {
       ]),
     );
   await btn('Add to draft').click();
-  await expect(f.locator('.card')).toHaveCount(2);
+  await expect(f.locator('.card')).toHaveCount(5);
   await btn('Mobile preview').click();
   await btn('Save').click();
   await expect(page.locator('#saved')).toHaveText('Saved locally');
   await page.reload();
-  await expect(f.locator('.card')).toHaveCount(2);
+  await expect(f.locator('.card')).toHaveCount(5);
   await btn('Launch').click();
   await page.getByRole('combobox', { name: 'Destination' }).selectOption('garden');
   await btn('Run deployment check').click();
@@ -72,6 +83,13 @@ try {
     ['vinyl-console-finder', false],
   ]);
   await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto(origin + '/draft/vinyl-console-finder/');
+  await expect(page.locator('.product')).toHaveCount(6);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.locator('.card').first().click();
+  await page.reload();
+  await expect(page.locator('h1')).toHaveText('Measure with the lid open');
+  await page.goto(origin);
   await page.locator('#new').click();
   await page.getByLabel('Site name', { exact: true }).last().fill('Sunday walks');
   await btn('Create site').click();

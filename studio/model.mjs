@@ -1,3 +1,4 @@
+import { validateFinder } from './finder.mjs';
 export const palettes = {
   Citrus: ['#e5ed99', '#192f29', '#faf9f3', '#fa895d'],
   Pool: ['#b7ddf5', '#142f49', '#f7fafb', '#ffa65e'],
@@ -103,5 +104,7 @@ export function validate(s, release = false) {
     field(p.body, 'page text', 50000);
     link(p.link);
   }
+  if (s.finder) validateFinder(s.finder);
+  if (s.question !== undefined) field(s.question, 'filter question', 180);
   return s;
 }

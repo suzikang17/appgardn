@@ -1,3 +1,4 @@
+import { generate } from './sites/generate.mjs';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -14,8 +15,8 @@ const mime = {
   '.txt': 'text/plain',
   '.xml': 'application/xml',
 };
-const ui = ['index.html', 'studio.css', 'studio.mjs', 'model.mjs', 'art.mjs', 'render.mjs'];
-export function studio(dir = dataDir, release = deploy) {
+const ui = ['index.html', 'studio.css', 'studio.mjs', 'model.mjs', 'art.mjs', 'render.mjs', 'finder.mjs'];
+export function studio(dir = dataDir, release = deploy, creator = generate) {
   const previews = new Map();
   let busy = false;
   return createServer(async (req, res) => {
@@ -36,6 +37,15 @@ export function studio(dir = dataDir, release = deploy) {
       if (req.headers.host !== host) return send(403, { error: 'Open the local Studio URL.' });
       const route = new URL(req.url, 'http://' + host).pathname;
       if (req.method === 'GET') {
+        const draft = route.match(/^\/draft\/([a-z0-9-]+)\/([a-z0-9.-]*)$/);
+        if (draft) {
+          const s = await load(draft[1], dir);
+          const snapshot = files(s, assets, '/draft/' + s.slug + '/');
+          const name = draft[2] || 'index.html',
+            key = name.includes('.') ? name : name + '.html';
+          if (!snapshot.has(key)) return send(404, snapshot.get('404.html'), '404.html');
+          return send(200, snapshot.get(key), key);
+        }
         if (route === '/api/sites') return send(200, await list(dir));
         const file = route === '/' ? 'index.html' : route.slice(1);
         if (ui.includes(file)) return send(200, await readFile(path.join(root, 'studio', file)), file);
@@ -61,7 +71,7 @@ export function studio(dir = dataDir, release = deploy) {
         body += chunk;
         if (body.length > 4000000) throw Error('Draft exceeds the 4 MB editor limit.');
       }
-      const { site, previous, id, confirm } = JSON.parse(body);
+      const { site, previous, id, confirm, kind } = JSON.parse(body);
       validate(site);
       if (route === '/api/preview') {
         const key = previews.has(id) ? id : crypto.randomUUID();
@@ -74,6 +84,14 @@ export function studio(dir = dataDir, release = deploy) {
       if (busy) throw Error('Another save or release is in progress. Try again shortly.');
       busy = true;
       try {
+        if (route === '/api/generate') {
+          if (kind === 'guide' && confirm !== 'generate-guide') throw Error('Confirm API usage first.');
+          if ((await list(dir)).some((s) => s.slug === site.slug))
+            throw Error('That site already exists. Use another slug.');
+          const draft = await creator(site, kind);
+          await save(draft, undefined, dir);
+          return send(200, { site: draft });
+        }
         if (route === '/api/save') {
           await save(site, previous, dir);
           return send(200, { message: 'Saved to sites/' + site.slug + '.json' });

@@ -1,3 +1,4 @@
+import { generate } from './sites/generate.mjs';
 import { resolveAccount } from './sites/account.mjs';
 import { parseArgs } from 'node:util';
 import { blank, address, validate } from '../studio/model.mjs';
@@ -14,17 +15,24 @@ const {
     garden: { type: 'string' },
     account: { type: 'string' },
     publish: { type: 'boolean' },
+    generate: { type: 'string' },
   },
 });
 try {
   if (rest.length) throw Error('Quote the site title.');
   if (cmd === 'new' && name) {
     if (v.garden && v.domain) throw Error('Choose either a garden or a domain.');
-    const s = blank(name, v.description);
+    let s = blank(name, v.description);
     if (v.slug) s.slug = v.slug;
     if (v.domain) Object.assign(s, { target: 'domain', domain: v.domain });
     if (v.garden) Object.assign(s, { target: 'garden', namespace: v.garden });
     if (v.account) s.account = v.account;
+    if (v.generate && v.publish)
+      throw Error('Review generated drafts before publishing. Run publish separately.');
+    if (v.generate) {
+      if ((await list()).some((item) => item.slug === s.slug)) throw Error('That slug already exists.');
+      s = await generate(s, v.generate);
+    }
     validate(s, v.publish);
     await save(s);
     console.log('Created sites/' + s.slug + '.json');
