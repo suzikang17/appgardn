@@ -498,3 +498,47 @@ pre {
   overflow-wrap: anywhere;
   font-size: 12px;
 }
+.experiments {
+  color: var(--green);
+  padding: 6px 10px;
+}
+.domain-box {
+  margin: 0 0 18px;
+  border-block: 1px solid var(--line);
+  padding: 6px 0 18px;
+}
+.domain-box #zones {
+  margin-bottom: 16px;
+}
+.redirect {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+}
+.redirect input {
+  width: auto;
+  margin: 0;
+  accent-color: var(--green);
+}
+@media (max-width: 1040px) {
+  #saved {
+    display: none;
+  }
+}
+@media (min-width: 721px) and (max-width: 900px) {
+  header {
+    gap: 4px;
+    font-size: 12px;
+    padding: 0 8px;
+  }
+  #projects {
+    max-width: 146px;
+  }
+  .experiments {
+    padding: 4px;
+  }
+  .logo {
+    font-size: 19px;
+  }
+}

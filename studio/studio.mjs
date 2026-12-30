@@ -338,7 +338,13 @@ function draw() {
       }) +
       input('Workers subdomain', 'account', site.account) +
       (site.target === 'domain'
-        ? input('Cloudflare hostname', 'domain', site.domain, 'guide.example.com')
+        ? '<div class="domain-box"><button type="button" class="full" id="zones">Find my Cloudflare domains</button><div id="zoneList"></div>' +
+          input('Public hostname', 'domain', site.domain, 'guide.example.com') +
+          '<p class="hint">Enter the exact root domain or subdomain. DNS and HTTPS are set up only when you publish. <a target="_blank" rel="noopener" href="https://dash.cloudflare.com/">Manage Cloudflare zones ↗</a></p>' +
+          '<label class="redirect"><input name="redirectWorkers" type="checkbox" ' +
+          (site.redirectWorkers ? 'checked' : '') +
+          '>Redirect the previous workers.dev URL</label><p class="hint">Preserves paths and queries with a 301 redirect. This runs a Worker on every request.</p>' +
+          '<button class="full" id="checkDomain">Check domain</button><div class="output" role="status" id="domainStatus" hidden></div></div>'
         : '') +
       (site.target === 'garden'
         ? input('Garden namespace', 'namespace', site.namespace) +
@@ -379,14 +385,64 @@ async function release(kind) {
 }
 form.oninput = (e) => {
   if (!e.target.name) return;
-  site[e.target.name] = e.target.value;
+  site[e.target.name] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+  if (e.target.name === 'domain')
+    site.domain = site.domain
+      .trim()
+      .toLowerCase()
+      .replace(/^https?:\/\//, '')
+      .replace(/\/$/, '');
+  if ($('#domainStatus')) $('#domainStatus').hidden = true;
+  if (e.target.name === 'account' && $('#zoneList')) $('#zoneList').replaceChildren();
   if (e.target.name === 'target') draw();
   if ($('#report')) $('#report').hidden = true;
   update();
 };
+async function domainAction(b) {
+  const status = $('#domainStatus'),
+    snapshot = structuredClone(site);
+  status.hidden = false;
+  status.textContent = 'Checking Cloudflare…';
+  b.disabled = true;
+  try {
+    if (b.id === 'zones') {
+      const { zones } = await post('zones', { site: snapshot });
+      if (!status.isConnected || site.account !== snapshot.account) return;
+      $('#zoneList').innerHTML =
+        '<label>Choose a zone<select id="zone"><option value="">Select a domain…</option>' +
+        zones
+          .map(
+            (z) =>
+              '<option value="' + esc(z.name) + '">' + esc(z.name) + ' · ' + esc(z.status) + '</option>',
+          )
+          .join('') +
+        '</select></label>';
+      $('#zone').onchange = (e) => {
+        if (!e.target.value) return;
+        const field = $('input[name=domain]');
+        field.value = e.target.value;
+        field.dispatchEvent(new Event('input', { bubbles: true }));
+        field.focus();
+        field.setSelectionRange(0, 0);
+      };
+      status.textContent = zones.length
+        ? 'Choose a zone, then add a subdomain if needed. appgardn.com is reserved for garden addresses.'
+        : 'No eligible zones in this account.';
+    } else {
+      validate(snapshot);
+      const { message } = await post('domain', { site: snapshot });
+      status.textContent = message;
+    }
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    b.disabled = false;
+  }
+}
 form.onclick = (e) => {
   const b = e.target.closest('button');
   if (!b) return;
+  if (['zones', 'checkDomain'].includes(b.id)) return domainAction(b);
   if (b.dataset.color) {
     site.palette = b.dataset.color;
     draw();
@@ -444,7 +500,7 @@ $('#publish').onclick = () => {
     const { url, worker } = address(site);
     modal(
       'Publish this site?',
-      `<p>Upload ${site.pages.length + 1} pages to Cloudflare and create or update the Worker <b>${worker}</b>.</p><p class="output">${esc(url)}</p><p>${site.target === 'domain' ? 'This also attaches the custom domain and configures DNS.' : site.target === 'garden' ? 'You’ll need to register the upstream in your garden after upload.' : 'Use the Workers subdomain of your signed-in account.'}</p><p>Any existing deployment of this Worker will be replaced.</p>`,
+      `<p>Upload ${site.pages.length + 1} pages to Cloudflare and create or update the Worker <b>${worker}</b>.</p><p class="output">${esc(url)}</p><p>${site.target === 'domain' ? 'This attaches the custom domain and configures DNS. ' + (site.redirectWorkers ? 'The workers.dev URL will redirect to this hostname.' : 'The workers.dev URL will be disabled.') : site.target === 'garden' ? 'You’ll need to register the upstream in your garden after upload.' : 'Use the Workers subdomain of your signed-in account.'}</p><p>Any existing deployment of this Worker will be replaced.</p>`,
       'Publish to Cloudflare',
       () => release('publish'),
     );
@@ -482,6 +538,10 @@ try {
         sites.find((s) => s.slug === 'niche-explorer') ??
         sites[0],
     );
+  if (new URLSearchParams(location.search).get('tab') === 'launch') {
+    tab = 'launch';
+    draw();
+  }
 } catch (e) {
   toast(e.message, true);
 }

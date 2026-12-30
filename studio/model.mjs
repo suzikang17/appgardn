@@ -85,6 +85,8 @@ export function validate(s, release = false) {
       /(^|\.)(workers\.dev|appgardn\.com)$/.test(s.domain))
   )
     throw Error('Enter your own hostname, like guide.example.com.');
+  if (s.redirectWorkers !== undefined && typeof s.redirectWorkers !== 'boolean')
+    throw Error('Invalid redirect setting.');
   field(s.name, 'site name', 100, true);
   field(s.description, 'description', 500, release);
   field(s.heading, 'section title', 65, true);

@@ -42,3 +42,40 @@ export async function resolveAccount(
       '.workers.dev. Check the Workers subdomain, login and Workers read access.',
   );
 }
+
+// Use the existing CLI login for read-only zone and binding discovery.
+// Only return the fields needed by the local editor.
+export async function domainInventory(subdomain, id, read = wrangler, request = fetch) {
+  id ??= await resolveAccount(subdomain);
+  const { token } = await read(['auth', 'token']);
+  if (!token) throw Error('Use a Wrangler OAuth login or a scoped Cloudflare API token.');
+  async function pages(endpoint) {
+    const items = [];
+    for (let page = 1; page <= 100; page++) {
+      const url = new URL('https://api.cloudflare.com/client/v4/' + endpoint);
+      url.searchParams.set('page', page);
+      url.searchParams.set('per_page', 50);
+      const r = await request(url, {
+        headers: { Authorization: 'Bearer ' + token },
+        signal: AbortSignal.timeout(12000),
+        redirect: 'error',
+      });
+      const data = await r.json();
+      if (!r.ok || !data.success || !Array.isArray(data.result))
+        throw Error(
+          'Unable to read Cloudflare zones or Worker domains. Check your Wrangler permissions.',
+        );
+      items.push(...data.result);
+      if (page >= (data.result_info?.total_pages ?? 1)) return items;
+    }
+    throw Error('Too many pages to verify all domain bindings.');
+  }
+  const [zones, domains] = await Promise.all([
+    pages('zones?account.id=' + id),
+    pages('accounts/' + id + '/workers/domains'),
+  ]);
+  return {
+    zones: zones.filter((z) => z.account?.id === id).map(({ name, status }) => ({ name, status })),
+    domains: domains.map(({ hostname, service }) => ({ hostname, service })),
+  };
+}

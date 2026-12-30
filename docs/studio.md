@@ -11,10 +11,10 @@ Launch **Open Studio.command** on macOS, or run `npm ci` once and `npm run studi
 ## Choose an address
 
 - **Cloudflare** is the fastest route. The default is `https://ag-sk-<slug>.appgardn.workers.dev/`. The Workers subdomain identifies the Cloudflare account. Run `npx wrangler login` once if needed. Check the match with `npm run site -- account appgardn`. Studio uses Wrangler's login on the server to verify the subdomain before uploading. An optional CLOUDFLARE_ACCOUNT_ID further limits the selection.
-- **Custom domain** attaches the hostname to the Worker and configures DNS. Use an available hostname in your own active Cloudflare zone. Review [Cloudflare's domain requirements](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/) first. Existing DNS or Worker assignments can conflict. The config disables the workers.dev endpoint for this destination.
+- **Custom domain** attaches the hostname to the Worker and configures DNS. Use an available hostname in your own active Cloudflare zone. Review [Cloudflare's domain requirements](https://developers.cloudflare.com/workers/configuration/routing/custom-domains/) first. Existing DNS or Worker assignments can conflict. By default the workers.dev endpoint is disabled. Select the redirect option before publishing if you want to carry forward links from that Worker.
 - **Appgardn** builds for `https://sk.appgardn.com/<slug>/`. Use a namespace you control. After publishing, sign in at [Appgardn](https://appgardn.com), register the returned upstream origin under that namespace and slug in default mode, then open the garden URL. The upstream alone serves a prefixed build. Only place trusted apps on a shared origin. The host owns /robots.txt, so submit the prefixed sitemap directly.
 
-Switching destinations rebuilds links and metadata. It does not migrate traffic, redirect old domains or remove previous garden registrations. A new namespace changes the Worker name.
+Switching destinations rebuilds links and metadata. The optional redirect only covers the same Worker's previous workers.dev address. Other domains and garden paths need a separate migration. A new namespace changes the Worker name.
 
 ## Work from the terminal
 
@@ -61,3 +61,15 @@ From Niche Explorer, choose **Pages → New site ↗** on a single idea. The six
 - **Blank landing page** and **Current design, empty pages** start with zero entries. Duplicating content is a separate option outside the idea library.
 
 The CLI supports `npm run site -- new "My record console" --generate vinyl` and `--generate guide` (billable). Open `/draft/<slug>/` in Studio to review a saved draft. Check the site title, preview, destinations and every page before publishing.
+
+## Check a domain without publishing
+
+Open **Launch → Custom domain → Find my Cloudflare domains**. Pick a zone and edit the public hostname to use the root or a subdomain. Appgardn reserves appgardn.com for garden addresses. Selecting a zone does not buy, transfer, register or attach a domain.
+
+**Check domain** uses Wrangler to read active zones and existing Worker assignments. It also checks public A, AAAA and CNAME answers for new addresses. DNS-only checks cannot detect every private record or recently changed hostname. The check runs again during a real custom-domain publish. Existing Worker bindings on another domain require review. No hostname attaches until the publish confirmation. A local dry run only checks the build.
+
+For a move from a standalone workers.dev site in the same account, select **Redirect the previous workers.dev URL**. This opts into a Worker on every request. The old hostname issues a 301 to the custom hostname with the same path and query string. Check HTTPS and old links after the move.
+
+## Experiments
+
+Go to [Experiments](http://127.0.0.1:4317/experiments.html) to see local drafts, last recorded uploads and unpublished changes. Launch history lives in .appgardn/launches on this Mac and is excluded from Git. A recorded upload is not a live uptime check. To track search performance manually, import the Dates.csv file from an English Search Console performance export for the last published URL. The dashboard stores totals locally in this browser. There is no automatic Google connection or submission.

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Experiments · Appgardn</title>
+    <link rel="stylesheet" href="/studio.css" />
+    <link rel="stylesheet" href="/experiments.css" />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <header>
+      <a class="logo" href="/"
+        ><svg width="32" height="32" viewBox="0 0 32 32" fill="currentColor">
+          <path d="M14 28C2 28 0 17 1 10c11 0 14 5 13 18M16 23C14 9 20 3 31 3c1 12-5 20-15 20" />
+          <path
+            d="M15 30Q16 17 25 10M15 30Q13 22 7 17"
+            fill="none"
+            stroke="white"
+            stroke-width="1.7"
+          /></svg
+        >appgardn</a
+      ><span class="slash">/</span>Experiments
+      <div class="spacer"></div>
+      <a href="/">Open editor ↗</a>
+    </header>
+    <main>
+      <div class="top">
+        <div>
+          <h1>Experiments</h1>
+          <p>Compare saved drafts with your last Cloudflare releases.</p>
+        </div>
+        <label
+          >Filter sites<select id="filter">
+            <option value="all">All sites</option>
+            <option value="draft">Drafts only</option>
+            <option value="changed">Unpublished changes</option>
+            <option value="launched">With a release</option>
+          </select></label
+        >
+      </div>
+      <div class="stats" id="stats"></div>
+      <div id="rows" aria-live="polite">Loading local projects…</div>
+      <details>
+        <summary>Where the numbers come from</summary>
+        <p>
+          Release history is stored on this Mac. A recorded deployment does not guarantee DNS, HTTPS or
+          Google indexing. Open the release link to check it. A garden deployment also needs registration.
+        </p>
+        <p>
+          Search data is optional. Import the English Dates.csv file from a Search Console performance
+          export for the exact published address. Totals cover the dates shown. Only totals and the date
+          range are saved in this browser. A dash means no report was imported.
+        </p>
+      </details>
+    </main>
+    <script type="module" src="/experiments.mjs"></script>
+  </body>
+</html>

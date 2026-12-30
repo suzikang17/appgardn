@@ -1,3 +1,6 @@
+import { domainInventory } from './sites/account.mjs';
+import { checkDomain } from './sites/domains.mjs';
+import { experiment } from './sites/history.mjs';
 import { generate } from './sites/generate.mjs';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -15,7 +18,18 @@ const mime = {
   '.txt': 'text/plain',
   '.xml': 'application/xml',
 };
-const ui = ['index.html', 'studio.css', 'studio.mjs', 'model.mjs', 'art.mjs', 'render.mjs', 'finder.mjs'];
+const ui = [
+  'experiments.html',
+  'experiments.css',
+  'experiments.mjs',
+  'index.html',
+  'studio.css',
+  'studio.mjs',
+  'model.mjs',
+  'art.mjs',
+  'render.mjs',
+  'finder.mjs',
+];
 export function studio(dir = dataDir, release = deploy, creator = generate) {
   const previews = new Map();
   let busy = false;
@@ -46,6 +60,13 @@ export function studio(dir = dataDir, release = deploy, creator = generate) {
           if (!snapshot.has(key)) return send(404, snapshot.get('404.html'), '404.html');
           return send(200, snapshot.get(key), key);
         }
+        if (route === '/api/experiments')
+          return send(
+            200,
+            await Promise.all(
+              (await list(dir)).filter((s) => !s.error).map((s) => experiment(s, assets)),
+            ),
+          );
         if (route === '/api/sites') return send(200, await list(dir));
         const file = route === '/' ? 'index.html' : route.slice(1);
         if (ui.includes(file)) return send(200, await readFile(path.join(root, 'studio', file)), file);
@@ -72,7 +93,13 @@ export function studio(dir = dataDir, release = deploy, creator = generate) {
         if (body.length > 4000000) throw Error('Draft exceeds the 4 MB editor limit.');
       }
       const { site, previous, id, confirm, kind } = JSON.parse(body);
+      if (route === '/api/zones') {
+        validate({ ...site, target: 'workers', domain: '' });
+        const { zones } = await domainInventory(site.account);
+        return send(200, { zones: zones.filter((z) => z.name !== 'appgardn.com') });
+      }
       validate(site);
+      if (route === '/api/domain') return send(200, { message: await checkDomain(site) });
       if (route === '/api/preview') {
         const key = previews.has(id) ? id : crypto.randomUUID();
         const prefix = '/preview/' + key + '/';

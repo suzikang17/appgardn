@@ -5,6 +5,8 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { validate, address, validSlug } from '../../studio/model.mjs';
 import { resolveAccount } from './account.mjs';
+import { checkDomain, redirectModule } from './domains.mjs';
+import { recordLaunch } from './history.mjs';
 import { files } from '../../studio/render.mjs';
 export const root = fileURLToPath(new URL('../../', import.meta.url));
 export const dataDir = path.join(root, 'sites');
@@ -60,13 +62,25 @@ export async function save(s, previous, dir = dataDir) {
   }
 }
 export function config(s) {
-  const { worker } = address(s);
+  const { worker, upstream } = address(s);
+  const redirect = s.target === 'domain' && s.redirectWorkers === true;
   return {
     name: worker,
     compatibility_date: '2026-12-01',
-    workers_dev: s.target !== 'domain',
+    workers_dev: s.target !== 'domain' || redirect,
+    ...(redirect
+      ? {
+          main: 'redirect.mjs',
+          vars: { LEGACY_HOST: new URL(upstream).hostname, PRIMARY_HOST: s.domain },
+        }
+      : {}),
     ...(s.target === 'domain' ? { routes: [{ pattern: s.domain, custom_domain: true }] } : {}),
-    assets: { directory: './dist', html_handling: 'drop-trailing-slash', not_found_handling: '404-page' },
+    assets: {
+      ...(redirect ? { binding: 'ASSETS', run_worker_first: true } : {}),
+      directory: './dist',
+      html_handling: 'drop-trailing-slash',
+      not_found_handling: '404-page',
+    },
   };
 }
 export async function build(s, dir = path.join(root, 'dist', 'sites')) {
@@ -77,6 +91,7 @@ export async function build(s, dir = path.join(root, 'dist', 'sites')) {
   try {
     await mkdir(path.join(stage, 'dist'));
     for (const [name, body] of files(s, assets)) await writeFile(path.join(stage, 'dist', name), body);
+    if (config(s).main) await writeFile(path.join(stage, 'redirect.mjs'), redirectModule);
     await writeFile(path.join(stage, 'wrangler.json'), JSON.stringify(config(s), null, 2) + '\n');
     await rm(dest, { force: true, recursive: true });
     await rename(stage, dest);
@@ -88,6 +103,7 @@ export async function build(s, dir = path.join(root, 'dist', 'sites')) {
 export async function deploy(s, dry = true, run = promisify(execFile), resolve = resolveAccount) {
   validate(s, true);
   const account = dry ? {} : { CLOUDFLARE_ACCOUNT_ID: await resolve(s.account) };
+  if (!dry && s.target === 'domain') await checkDomain(s, account.CLOUDFLARE_ACCOUNT_ID);
   const dest = await build(s);
   const { url, upstream, worker } = address(s);
   const args = [
@@ -126,6 +142,15 @@ export async function deploy(s, dry = true, run = promisify(execFile), resolve =
       ', but the expected URL was not confirmed. ' +
       (actual ? 'Wrangler returned ' + actual + '. ' : '') +
       'Check your Workers subdomain and republish before sharing.'
+    );
+  }
+  try {
+    await recordLaunch(s, assets, result.stdout);
+  } catch {
+    return (
+      'Uploaded to ' +
+      upstream +
+      ' but local launch history could not be saved. Check Cloudflare before retrying.'
     );
   }
   if (s.target === 'garden')
