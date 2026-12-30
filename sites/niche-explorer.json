@@ -1,0 +1,46 @@
+{
+  "name": "Niche Explorer",
+  "slug": "niche-explorer",
+  "namespace": "sk",
+  "target": "workers",
+  "account": "appgardn",
+  "domain": "",
+  "palette": "Citrus",
+  "motif": "Telescope",
+  "heading": "The idea library",
+  "description": "Small audiences, specific problems. Browse ideas for your next useful corner of the internet.",
+  "cta": "",
+  "link": "",
+  "pages": [
+    {
+      "title": "Vinyl console finder", "category": "Audio", "slug": "vinyl-console-finder",
+      "summary": "Find furniture that fits your turntable, speakers and growing record collection.",
+      "body": "Start with the question a furniture listing rarely answers. Can I lift the dust cover with this console against a wall?\n\n## The first useful page\nLet someone enter their turntable width and depth, then show consoles with room for cables and an open lid. Separate verified dimensions from estimates.\n\n## A small first test\nMeasure three setups, photograph each one with a ruler, and ask record collectors which dimension they still need before buying.", "link": ""
+    },
+    {
+      "title": "Right plant, right window", "category": "Plants", "slug": "plants-by-window",
+      "summary": "Match a real window to a shortlist of plants using light, distance and daily routines.",
+      "body": "A renter looking at an empty windowsill needs a short list they can trust. Direction alone leaves out trees, neighboring buildings and how far back the shelf sits.\n\n## The first useful page\nPhotograph one window at three times of day. Pair it with notes about the plants you have actually grown there. Include how long you observed them.\n\n## A small first test\nAsk five neighbors to share photos of a similar window. Compare how each describes the light before choosing filter labels.", "link": ""
+    },
+    {
+      "title": "A weekend in Marfa", "category": "Travel", "slug": "marfa-weekend",
+      "summary": "Build a two-day art itinerary around gallery hours, walking distance and quiet stops.",
+      "body": "A good weekend plan depends on what is open at the same time. Organize stops around a Friday arrival and a Sunday departure.\n\n## The first useful page\nMap a single walk with a rainy-day alternative. Link each stop to its own hours page and show the date you checked it.\n\n## A small first test\nGive the itinerary to a first-time visitor. Ask where they reached for another map or had to call ahead.", "link": ""
+    },
+    {
+      "title": "Tiny studio layouts", "category": "Audio", "slug": "tiny-studio-layouts",
+      "summary": "Plan a compact music desk around a keyboard, monitor pair and laptop.",
+      "body": "Start from the size of the room and the gear a musician already owns. Leave space for the chair to move.\n\n## The first useful page\nDraw three top-down layouts for one desk width. Include the depth of connectors and the space needed to open a laptop.\n\n## A small first test\nAsk musicians to print a scale plan and tell you which measurements they had to look up.", "link": ""
+    },
+    {
+      "title": "Balcony growing notes", "category": "Plants", "slug": "balcony-growing-notes",
+      "summary": "Compare container gardens by balcony size, local weather and exposure.",
+      "body": "Focus on one city and one season. A balcony with afternoon sun is a very different experiment from a sheltered courtyard.\n\n## The first useful page\nDocument one container from planting to harvest, including missed waterings, pests and failed attempts.\n\n## A small first test\nInvite three local growers to keep the same notes for a month. Build comparison filters from the differences they noticed.", "link": ""
+    },
+    {
+      "title": "Car-free trailheads", "category": "Travel", "slug": "car-free-trailheads",
+      "summary": "Find day hikes with a transit route home and a backup for the last connection.",
+      "body": "Pick a single transit corridor. A return plan matters as much as a route to the trail.\n\n## The first useful page\nDocument one trip you took. Include the walk from the stop, a short route option and direct links to official schedule and closure information.\n\n## A small first test\nAsk a local hiking group which detail would make them comfortable planning the trip. Record when you last verified each connection.", "link": ""
+    }
+  ]
+}

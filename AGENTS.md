@@ -25,3 +25,7 @@ Run `npm run check`, `npm test`, `npm run build --workspaces`, and `npm run test
 Do not bypass checks or weaken tests to make a change pass. Explain any unavoidable exception and add a behavioral test for it. Report commands/results and update docs when behavior changes. Never claim deployment, registration or production verification unless actually performed.
 
 Each app owns `smoke.mjs`. Replace its sample counter interaction with the real user flow as the app evolves, while preserving prefix-relative navigation and deep-link refresh coverage. The shared harness runs it under all three URL configurations.
+
+## Static sites
+
+For an SEO landing page or searchable guide, use `npm run site -- new "Name" --description "Useful description"`. Edit `sites/<slug>.json` and run `npm run site -- check <slug>`. The site generator builds HTML directly and is separate from the React app starter. Keep sites portable across the garden prefix and standalone origins. Only upload to a public destination when requested. See docs/studio.md.

@@ -1,0 +1,143 @@
+import { readFile, mkdir, writeFile, readdir, rename, mkdtemp, rm } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { validate, address, validSlug } from '../../studio/model.mjs';
+import { resolveAccount } from './account.mjs';
+import { files } from '../../studio/render.mjs';
+export const root = fileURLToPath(new URL('../../', import.meta.url));
+export const dataDir = path.join(root, 'sites');
+export const assets = Object.fromEntries(
+  await Promise.all(
+    ['style.css', 'explore.js'].map(async (name) => [
+      name,
+      await readFile(path.join(root, 'studio', name), 'utf8'),
+    ]),
+  ),
+);
+export function sitePath(slug, dir = dataDir) {
+  if (!validSlug(slug)) throw Error('Invalid site slug.');
+  return path.join(dir, slug + '.json');
+}
+export async function load(slug, dir = dataDir) {
+  const site = validate(JSON.parse(await readFile(sitePath(slug, dir), 'utf8')));
+  if (site.slug !== slug) throw Error('Site slug and filename must match.');
+  return site;
+}
+export async function list(dir = dataDir) {
+  await mkdir(dir, { recursive: true });
+  const names = (await readdir(dir)).filter((x) => x.endsWith('.json')).sort();
+  return Promise.all(
+    names.map(async (name) => {
+      const slug = name.slice(0, -5);
+      try {
+        return await load(slug, dir);
+      } catch (e) {
+        return { slug, error: e.message };
+      }
+    }),
+  );
+}
+export async function save(s, previous, dir = dataDir) {
+  validate(s);
+  const dest = sitePath(s.slug, dir);
+  const body = JSON.stringify(s, null, 2) + '\n';
+  await mkdir(dir, { recursive: true });
+  if (previous === undefined) {
+    try {
+      await writeFile(dest, body, { flag: 'wx' });
+    } catch (e) {
+      if (e.code === 'EEXIST') throw Error('That site already exists. Choose another slug.');
+      throw e;
+    }
+  } else {
+    if (JSON.stringify(await load(s.slug, dir)) !== JSON.stringify(previous))
+      throw Error('This site changed on disk. Reload before saving.');
+    const temp = dest + '.' + crypto.randomUUID();
+    await writeFile(temp, body, { flag: 'wx' });
+    await rename(temp, dest);
+  }
+}
+export function config(s) {
+  const { worker } = address(s);
+  return {
+    name: worker,
+    compatibility_date: '2026-12-01',
+    workers_dev: s.target !== 'domain',
+    ...(s.target === 'domain' ? { routes: [{ pattern: s.domain, custom_domain: true }] } : {}),
+    assets: { directory: './dist', html_handling: 'drop-trailing-slash', not_found_handling: '404-page' },
+  };
+}
+export async function build(s, dir = path.join(root, 'dist', 'sites')) {
+  validate(s);
+  const dest = path.join(dir, s.slug);
+  await mkdir(dir, { recursive: true });
+  const stage = await mkdtemp(path.join(dir, '.stage-'));
+  try {
+    await mkdir(path.join(stage, 'dist'));
+    for (const [name, body] of files(s, assets)) await writeFile(path.join(stage, 'dist', name), body);
+    await writeFile(path.join(stage, 'wrangler.json'), JSON.stringify(config(s), null, 2) + '\n');
+    await rm(dest, { force: true, recursive: true });
+    await rename(stage, dest);
+  } finally {
+    await rm(stage, { force: true, recursive: true });
+  }
+  return dest;
+}
+export async function deploy(s, dry = true, run = promisify(execFile), resolve = resolveAccount) {
+  validate(s, true);
+  const account = dry ? {} : { CLOUDFLARE_ACCOUNT_ID: await resolve(s.account) };
+  const dest = await build(s);
+  const { url, upstream, worker } = address(s);
+  const args = [
+    path.join(root, 'node_modules/wrangler/bin/wrangler.js'),
+    'deploy',
+    '--config',
+    path.join(dest, 'wrangler.json'),
+  ];
+  if (dry) args.push('--dry-run', '--outdir', path.join(dest, 'check'));
+  let result;
+  try {
+    result = await run(process.execPath, args, {
+      cwd: dest,
+      timeout: 120000,
+      env: {
+        ...process.env,
+        ...account,
+        CI: 'true',
+        WRANGLER_SEND_METRICS: 'false',
+        WRANGLER_LOG_PATH: path.join(root, '.wrangler', 'logs'),
+      },
+    });
+  } catch (e) {
+    const log = (e.stderr || e.message).replace(/\x1b\[[0-9;]*m/g, '');
+    console.error(log);
+    throw Error(
+      'Wrangler failed. See the terminal for details. Check npm ci, npx wrangler login and the selected account.',
+    );
+  }
+  if (dry) return 'Cloudflare dry run passed. Nothing was uploaded.';
+  if (s.target !== 'domain' && !result.stdout.includes(upstream)) {
+    const actual = result.stdout.match(/https:\/\/[a-z0-9-]+\.[a-z0-9-]+\.workers\.dev/i)?.[0];
+    return (
+      'Uploaded ' +
+      worker +
+      ', but the expected URL was not confirmed. ' +
+      (actual ? 'Wrangler returned ' + actual + '. ' : '') +
+      'Check your Workers subdomain and republish before sharing.'
+    );
+  }
+  if (s.target === 'garden')
+    return (
+      'Uploaded to ' +
+      upstream +
+      '. Register that origin at appgardn.com under ' +
+      s.namespace +
+      ' / ' +
+      s.slug +
+      ' in default mode. Then check ' +
+      url
+    );
+  return 'Deployed to ' + url + ' — check the site before sharing.';
+}
