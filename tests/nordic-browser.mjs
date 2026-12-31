@@ -12,6 +12,10 @@ const listen = async (s) => {
 const browser = await chromium.launch({ channel: 'chromium' });
 const page = await browser.newPage({ viewport: { width: 1280, height: 910 } });
 page.setDefaultTimeout(6000);
+await page.addInitScript(() => {
+  window.traffic = [];
+  document.addEventListener('scandinavian:traffic', (e) => window.traffic.push(e.detail.action));
+});
 const errors = [];
 page.on('pageerror', (e) => errors.push(e.message));
 const noOverflow = async () =>
@@ -75,6 +79,8 @@ try {
       await expect(page.locator('#measure form')).toBeVisible();
       await click('#measure > summary');
       await expect(page.locator('#view-mode')).toBeVisible();
+      await expect(page.locator('#model-list')).not.toHaveClass('gallery');
+      await click('[data-layout="gallery"]');
       await expect(page.locator('#model-list')).toHaveClass('gallery');
       await click('[data-layout="specs"]');
       await expect(page.locator('#model-list .ceiling').first()).toBeVisible();
@@ -99,6 +105,7 @@ try {
       await expect(page.locator('#found')).toHaveText('1 model meets your checks');
       await expect(page.locator('.ladder-item:visible')).toHaveCount(1);
       await expect(page.locator('.ladder-item:visible')).toContainText('221W');
+      assert.deepEqual(await page.evaluate(() => window.traffic), ['view', 'room_check']);
       await click('#unverified');
       await expect(page.locator('.ladder-item:visible')).toHaveCount(12);
       await click('#excluded');
@@ -108,12 +115,14 @@ try {
       await page.selectOption('#sort-ladders', 'price');
       await click('header a[href$="equipment"]');
       await click('.directory a[href$="home-gym-budget"]');
+      await page.locator('#kit-0').press('ArrowDown');
       await page.selectOption('#kit-0', '2');
       await page.selectOption('#kit-1', '1');
       await page.selectOption('#kit-2', '0');
       await expect(page.locator('#kit output')).toHaveText('$219.94 + €69.90');
       await page.selectOption('#kit-0', '8');
       await expect(page.locator('#kit output')).toContainText('1 to confirm');
+      assert.deepEqual(await page.evaluate(() => window.traffic), ['view', 'budget_use']);
       await click('#clear-kit');
       await expect(page.locator('#kit output')).toHaveText('Choose an item');
       await click('header a[href$="equipment"]');
@@ -121,6 +130,12 @@ try {
       await page.reload();
       await expect(page.locator('.gear section')).toHaveCount(3);
       if (prefix === '/') await shot('nordic-rings');
+      await page.goto(start + 'wooden-parallettes');
+      await expect(page.locator('.gear img')).toHaveCount(0);
+      await click('.size-toggle');
+      await expect(page.locator('.size').first()).toHaveText('9.4 × 6.3 × 3.9 in');
+      await click('.size-toggle');
+      await expect(page.locator('.size').first()).toHaveText('24 × 16 × 10 cm');
       await click('header a[href$="movement"]');
       await page.selectOption('#sets', '2');
       await page.selectOption('#amount', '6');

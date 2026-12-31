@@ -135,7 +135,7 @@ export function collection(s, root, esc, drawing, groups, preview) {
   const seller = (p, cls = 'away') =>
     `<a class="${cls}" href="${esc(p.url)}" data-retailer="${productId(p)}" rel="noopener noreferrer" target="_blank">View at ${esc(retailers[shop(p)] || shop(p))}</a>`;
   const tile = (p) =>
-    `<a class="choice" href="${page(p)}">${media(p)}<strong>${esc(p.name)}</strong><span>${label(p)}</span><span>${esc(money(p))}</span></a>`;
+    `<a class="choice" href="${page(p)}"><strong>${esc(p.name)}</strong><span>${label(p)}</span><span>${esc(money(p))}</span></a>`;
   const picks = (list) => `<div class="selection">${list.filter(Boolean).map(tile).join('')}</div>`;
   const spaces = (slug) =>
     `<div class="spaces">${rooms
@@ -155,7 +155,7 @@ export function collection(s, root, esc, drawing, groups, preview) {
     };
     return `<section class="study"><div class="study-image"><img class="room" src="${root}nordic.${r.image}.webp" alt="${r.title} with ${r.pieces.map((x) => x[0].toLowerCase()).join(', ')}">
    ${r.pieces.map(([name, , x, y], i) => `<a href="#object-${i}" style="left:${x}%;top:${y}%" aria-label="Explore ${name}">0${i + 1}</a>`).join('')}</div>
-   <div><h2>Shop similar pieces</h2>${r.pieces.map(([name, model], i) => piece(name, model, i)).join('')}</div></section>
+   <div><h2>Equipment in this room</h2>${r.pieces.map(([name, model], i) => piece(name, model, i)).join('')}</div></section>
    <p class="aside">AI room illustration. Products are similar suggestions. Check installation and attachment compatibility with the manufacturer.</p>
    ${r.move ? `<div class="links"><a href="${root + r.move}">${r.action} →</a></div>` : ''}`;
   }
@@ -215,11 +215,5 @@ export function collection(s, root, esc, drawing, groups, preview) {
     media,
     page,
     seller,
-    cover: (i) => {
-      const group = groups[i];
-      const options = all.filter((p) => groupOf(p) === group);
-      const p = options.find((p) => s.approved[productId(p)]) || options.find(imageFor) || options[0];
-      return media(p);
-    },
   };
 }

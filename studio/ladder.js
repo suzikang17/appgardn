@@ -436,7 +436,7 @@
   for (const button of document.querySelectorAll('[data-layout]'))
     button.onclick = () => layout(button.dataset.layout);
   const hasPhotos = !!unverified || catalog.some((p) => p.photo);
-  layout(hasPhotos ? 'gallery' : 'specs');
+  layout(hasPhotos && !unverified ? 'gallery' : 'specs');
   $('#view-mode').hidden = !hasPhotos;
   $('#measure').hidden = false;
   const showMeasure = () => {

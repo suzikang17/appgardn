@@ -185,7 +185,11 @@ test('review photos stay in drafts and approved photos take priority on every su
   assert.ok(draft.has(sample));
   const withApproval = files(site, { ...media, [approved]: media[sample] }, '/review/');
   assert.ok(!withApproval.has(sample));
-  for (const path of ['index', 'equipment', 'swedish-ladders', 'item-benchk-700']) {
+  for (const path of ['index', 'equipment']) {
+    assert.ok(!draft.get(path + '.html').includes(sample));
+    assert.ok(!withApproval.get(path + '.html').includes(approved));
+  }
+  for (const path of ['swedish-ladders', 'item-benchk-700']) {
     assert.ok(draft.get(path + '.html').includes('/review/' + sample), path);
     assert.ok(withApproval.get(path + '.html').includes('/review/' + approved), path);
   }
@@ -193,4 +197,29 @@ test('review photos stay in drafts and approved photos take priority on every su
     assert.ok(!name.includes('nordic.review-'));
     if (typeof body === 'string') assert.ok(!body.includes(sample));
   }
+});
+
+test('traffic counts views and relevant tool use, with no raw referrers or dimensions', async () => {
+  const { clickWorker } = await import('../sites/scandinavian-fit/clicks.mjs');
+  const source = clickWorker(site).replace(
+    "'./redirect.mjs'",
+    JSON.stringify('data:text/javascript,' + encodeURIComponent(redirectModule)),
+  );
+  const worker = (await import('data:text/javascript,' + encodeURIComponent(source))).default;
+  const records = [];
+  const env = { ...config(site).vars, TRAFFIC: { writeDataPoint: (record) => records.push(record) } };
+  const origin = 'https://' + site.domain;
+  const send = async (body, headers = {}) =>
+    (await worker.fetch(new Request(origin + '/catalog-traffic', {
+      method: 'POST', headers: { Origin: origin, 'Content-Length': String(body.length), ...headers }, body,
+    }), env)).status;
+  assert.equal(await send('home|view|search'), 204);
+  assert.equal(await send('swedish-ladders|room_check|internal'), 204);
+  assert.equal(await send('home-gym-budget|budget_use|unknown'), 204);
+  assert.equal(await send('journal|journal_download|referral'), 204);
+  for (const body of ['home|view|https://example.org', 'home|room_check|search', 'home|view|search|96',
+    'missing|view|search', 'home|other|internal']) assert.equal(await send(body), 400);
+  assert.equal(await send('home|view|search', { 'Sec-GPC': '1' }), 400);
+  assert.equal(records.length, 4);
+  assert.deepEqual(records[1], { indexes: ['swedish-ladders'], blobs: ['swedish-ladders','room_check','internal'] });
 });

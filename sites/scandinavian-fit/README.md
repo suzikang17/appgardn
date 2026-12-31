@@ -49,3 +49,19 @@ ORDER BY clicks DESC
 ## Photo permissions
 
 See the [photo register](photos.md) for candidate sources, affiliate programs and a permission request. For a private Studio review, use a file such as `studio/nordic.review-item-benchk-700.webp`. These files are ignored by Git and excluded from production. Only add the corresponding publication asset under `sites/scandinavian-fit/` after recording commercial clearance. Replace expired assets or remove them to restore the drawing.
+
+## Checking demand
+
+After deploying the domain Worker, the TRAFFIC binding receives a view once when a document is visible. It also counts at most one of each action per document. A room check needs a ceiling and width and excludes the unchanged example. A budget action needs a product selection. A journal download counts a link activation. Staff visits, repeat views and bots can affect results. The source describes the immediate referring page, with common search hosts grouped as search and missing referrers grouped as unknown. Only the coarse category is sent. No identifiers connect events across pages. The private review emits local events only.
+
+Use this query in the Cloudflare Analytics Engine SQL API for an initial 28-day read. The table appears after the first accepted event.
+
+```sql
+SELECT blob1 AS page, blob2 AS action, blob3 AS channel, SUM(_sample_interval) AS events
+FROM scandinavian_fit_traffic
+WHERE timestamp > NOW() - INTERVAL '28' DAY
+GROUP BY page, action, channel
+ORDER BY events DESC
+```
+
+Compare page views and actions with seller clicks over the same window. Use Search Console impressions and clicks to check discovery by query and page. Search Console and the counters measure different events. Check indexing first. Repeated attention to an equipment category and clicks through to more than one seller are reasons to request quotes or test a small collection. They do not establish purchase intent or revenue.

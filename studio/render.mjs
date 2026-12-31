@@ -89,8 +89,9 @@ export function render(s, { root = address(s).base, page = null, missing = false
   <script type="application/ld+json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`
   }
   <link rel="icon" href="${root}icon.svg"><link rel="stylesheet" href="${root}style.css">
+  ${s.nordic ? `<script defer src="${root}nordic.js"></script>` : ''}
   ${s.ladder ? '<link rel="stylesheet" href="' + root + 'ladder.css">' + ((s.nordic ? page?.slug === 'swedish-ladders' : !page) && !missing ? '<script defer src="' + root + 'ladder.js"></script>' : '') : ''}
-  ${s.nordic ? `<link rel="stylesheet" href="${root}nordic.css"><meta property="og:image" content="${url}nordic.room.webp"><script defer src="${root}nordic.js"></script>` : ''}
+  ${s.nordic ? `<link rel="stylesheet" href="${root}nordic.css"><meta property="og:image" content="${url}nordic.room.webp">` : ''}
   ${s.finder && !page && !missing ? '<link rel="stylesheet" href="' + root + 'fit.css"><script defer src="' + root + 'fit.js"></script>' : ''}
   ${missing ? '' : '<script defer data-kind="' + (s.finder || s.ladder ? 'finder' : 'guide') + '" src="' + root + 'signals.js"></script>'}
   <style>:root{--tint:${tint};--ink:${ink};--paper:${paper};--accent:${accent}}</style></head>

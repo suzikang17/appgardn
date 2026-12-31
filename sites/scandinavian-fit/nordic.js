@@ -197,3 +197,63 @@ function trackCatalog(event) {
 }
 document.addEventListener('click', trackCatalog);
 document.addEventListener('auxclick', trackCatalog);
+
+// Use the original published dimensions on every conversion.
+const sizeToggle = document.querySelector('.size-toggle');
+if (sizeToggle) {
+  const sizes = [...document.querySelectorAll('.gear .size')].map((cell) => ({
+    cell, metric: cell.textContent,
+  }));
+  if (sizes.every(({ metric }) => /^\d+(?:\.\d+)?( × \d+(?:\.\d+)?){2} cm$/.test(metric))) {
+    sizeToggle.hidden = false;
+    let inches = false;
+    sizeToggle.onclick = () => {
+      inches = !inches;
+      for (const { cell, metric } of sizes) {
+        cell.textContent = inches
+          ? metric.slice(0, -3).split(' × ').map((x) => (Number(x) / 2.54).toFixed(1)).join(' × ') + ' in'
+          : metric;
+      }
+      sizeToggle.textContent = inches ? 'Show centimeters' : 'Show inches';
+    };
+  }
+}
+
+(() => {
+  const page = document.body.dataset.page;
+  if (page === '404' || navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
+  // Coarse source only. No referrer, query, room dimensions or persistent identifier is sent.
+  function source() {
+    if (!document.referrer) return 'unknown';
+    const origin = new URL(document.referrer);
+    if (origin.origin === location.origin) return 'internal';
+    return /^(www\.)?(google\.com|bing\.com|duckduckgo\.com|search\.yahoo\.com)$/.test(origin.hostname)
+      ? 'search' : 'referral';
+  }
+  const channel = source();
+  const seen = new Set();
+  function record(action) {
+    if (seen.has(action)) return;
+    seen.add(action);
+    document.dispatchEvent(new CustomEvent('scandinavian:traffic', { detail: { page, action, channel } }));
+    if (location.hostname !== 'scandinavian.fit') return;
+    fetch('/catalog-traffic', {
+      method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: true,
+      body: [page, action, channel].join('|'),
+    }).catch(() => {});
+  }
+  function visible() {
+    if (document.visibilityState === 'visible') record('view');
+  }
+  visible();
+  document.addEventListener('visibilitychange', visible);
+  document.addEventListener('appgardn:finder', ({ detail }) => {
+    if (['match', 'no_match'].includes(detail.step)) record('room_check');
+  });
+  document.addEventListener('change', (e) => {
+    if (e.isTrusted && e.target.matches('#kit select') && e.target.value) record('budget_use');
+  });
+  document.addEventListener('click', (e) => {
+    if (e.isTrusted && e.target.closest('a[data-action="download"]')) record('journal_download');
+  });
+})();

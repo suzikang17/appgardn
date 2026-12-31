@@ -84,25 +84,23 @@ const illustrations = [
 const drawing = (i) =>
   `<svg viewBox="0 0 190 155" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4">${illustrations[i]}</svg>`;
 
-function home(s, root, esc, catalog, shop, related, get) {
+function home(s, root, esc, catalog, related, get) {
   const section = (text, to, action) =>
     `<div class="section-title"><h2>${text}</h2><a href="${root + to}">${action} →</a></div>`;
   return `<section id="home">
   <div class="room-cover"><div class="intro">
   <h1>A home you <br>can move in<span>.</span></h1>
   <p>${esc(s.description)}</p>
-  <div class="quick"><a href="#index">Explore equipment ↓</a></div></div>
+  <div class="quick"><a href="#index">Compare equipment ↓</a></div></div>
   <a class="hero-scene" href="${root}interiors">${room(root)}<span>Living room · Illustration <small>Explore this space →</small></span></a></div>
   <section id="index">${section('Equipment', 'equipment', 'View all')}${catalog()}</section>
-  ${section('Around the house', 'interiors', 'All spaces')}
-  ${shop.spaces('interiors')}
+  ${section('The art of training at home', 'guides', 'All guides')}
+  ${related(['small-home-gym-equipment', 'movement-at-home', 'swedish-ladder-8-foot-ceiling'].map(get).filter(Boolean))}
   <section class="fit-start"><div><h2>Will a ladder fit?</h2><p>Measure your wall to narrow the selection.</p></div>
   <form hidden id="quick-fit" action="${root}swedish-ladders#measure">
   <label>Ceiling height (in)<input type="number" name="ceiling" min="0.01" step="any" inputmode="decimal" placeholder="96" required></label>
   <label>Clear width (in)<input type="number" name="width" min="0.01" step="any" inputmode="decimal" placeholder="48" required></label>
   <button>Check fit →</button></form><a href="${root}swedish-ladders#measure">More filters and metric units →</a></section>
-  ${section('The art of training at home', 'guides', 'All guides')}
-  ${related(['movement-at-home', 'swedish-ladder-8-foot-ceiling', 'freestanding-vs-wall-mounted'].map(get).filter(Boolean))}
   </section>`;
 }
 
@@ -201,30 +199,42 @@ export function nordic(s, page, root, esc, preview, missing) {
     `<div class="essay">${textBody(p, esc)}${p.link ? ext(esc(p.link), source) : ''}</div>`;
   const groupCount = (slug) =>
     slug === groups[0] ? s.ladder.products.length : s.nordic.products.filter((p) => p.group === slug).length;
+  const categories = [
+    ['Swedish ladders', 'Check ceiling height, wall width and mounting options.'],
+    ['Wooden rings', 'Compare grip diameter and strap length.'],
+    ['Parallettes', 'See how much floor space each pair takes up.'],
+    ['Pull-up bars', 'Choose a wall mount or a ladder attachment.'],
+  ];
   const catalog = () =>
-    `<div class="equipment">${groups.map((slug, i) => `<a href="${root}${slug}">${shop.cover(i)}<h2>${['Swedish ladders', 'Wooden rings', 'Parallettes', 'Pull-up bars'][i]}</h2><span class="models">${groupCount(slug)} models</span><p>${['A fixed place for a variety of grips. Explore timber frames, steel uprights and removable bars.', 'A pair you can pack. Compare grip diameter, strap length and how you adjust the height.', 'A change of grip for floor exercises. Decide how much handle length you’ll actually use.', 'A single point for pulling movements. Choose between a wall fixture and a ladder attachment.'][i]}</p></a>`).join('')}</div>`;
+    `<div class="equipment">${groups.map((slug, i) =>
+      `<a href="${root + slug}">${drawing(i)}<div><h2>${categories[i][0]}</h2><p>${categories[i][1]}</p></div><span>${groupCount(slug)} models</span><b aria-hidden="true">→</b></a>`,
+    ).join('')}</div>`;
   const comparison = () => {
     const products = s.nordic.products.filter((p) => p.group === item);
     const dimension = ['', 'Straps', 'L × W × H per bar', 'Mount / width'][groups.indexOf(item)];
-    return `<section class="tiles gear">${products
-      .map(
-        (p) => `<section><a href="${shop.page(p)}">${shop.media(p)}<h2>${esc(p.name)}</h2><span>${esc(p.price)}</span></a><dl>
- <div><dt>Grip</dt><dd>${esc(p.grip)}</dd></div><div><dt>${dimension}</dt><dd>${esc(p.size)}</dd></div></dl><p>${esc(p.detail)}</p>
- <div class="links">${shop.seller(p)}</div><small>Checked ${esc(p.checked)}</small></section>`,
-      )
-      .join('')}</section>
- <p class="aside">Based on manufacturer listings. We haven’t tested these products. Prices are snapshots in the currency shown. Verify options, shipping and availability with the seller.</p>${copy(page)}`;
+    const dates = [...new Set(products.map((p) => p.checked))];
+    const units = item === 'wooden-parallettes'
+      ? '<button type="button" class="size-toggle" hidden>Show inches</button>' : '';
+    return `<div class="gear">
+      <div class="compare-title"><h2>Compare ${products.length} models</h2>${units}</div>
+      ${products.map((p) =>
+        `<section><div><h3><a href="${shop.page(p)}">${esc(p.name)}</a></h3><p>${esc(p.detail)}</p></div>
+        <dl><div><dt>${dimension}</dt><dd class="size">${esc(p.size)}</dd></div><div><dt>Grip</dt><dd>${esc(p.grip)}</dd></div></dl>
+        <div class="source"><strong>${esc(p.price)}</strong>${shop.seller(p)}${dates.length > 1 ? '<small>Checked ' + esc(p.checked) + '</small>' : ''}</div></section>`,
+      ).join('')}
+    </div>
+    <p class="aside">Based on seller specifications${dates.length === 1 ? ' checked ' + esc(dates[0]) : ''}. We haven’t tested these models. Prices may change. <a href="${root}how-we-compare">How we compare</a></p>${copy(page)}`;
   };
   function main() {
     if (missing)
       return `<div class="page-head"><h1>Page not found<span>.</span></h1>${link('', 'Return home →')}</div>`;
-    if (!page) return home(s, root, esc, catalog, shop, related, get);
+    if (!page) return home(s, root, esc, catalog, related, get);
     if (page.product) return shop.detail(item);
     if (page.study)
       return intro(page) + shop.study(item) + '<h2 class="sub">More spaces</h2>' + shop.spaces(item);
     let body = '';
     if (item === 'equipment')
-      body = catalog() + related([get('home-gym-budget'), get('interiors'), get('guides')].filter(Boolean));
+      body = catalog() + related([get('small-home-gym-equipment'), get('home-gym-budget'), get('interiors')].filter(Boolean));
     else if (item === 'home-gym-budget') body = budget(s, esc, root);
     else if (item === 'swedish-ladders') {
       // Only show the seller images inside the local preview. Strip the URLs from embedded JSON as well.
@@ -239,7 +249,7 @@ export function nordic(s, page, root, esc, preview, missing) {
               nordicArticle(p) &&
               !moves.includes(p.slug) &&
               p.category !== 'About' &&
-              p.slug !== 'movement-at-home',
+              !['movement-at-home', 'small-home-gym-equipment'].includes(p.slug),
           ),
         );
     } else if (groups.includes(item))
@@ -268,6 +278,8 @@ export function nordic(s, page, root, esc, preview, missing) {
         related(['home-gym-budget', ...groups].map(get).filter(Boolean)) +
         '<h2 class="sub">Training</h2>' +
         related(['movement', ...moves, ...secondary].map(get));
+    else if (item === 'small-home-gym-equipment')
+      body = copy(page) + related(['journal', 'space-office', 'wooden-parallettes'].map(get));
     else if (item === 'movement-at-home')
       body = copy(page) + related(['calf-raise', 'sit-to-stand', 'wall-press-up', 'interiors'].map(get));
     else if (moves.includes(item))

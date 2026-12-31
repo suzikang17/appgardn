@@ -120,7 +120,10 @@ export function config(s) {
       ? {
           main: clicks ? 'catalog.mjs' : 'redirect.mjs',
           ...(clicks
-            ? { analytics_engine_datasets: [{ binding: 'CATALOG', dataset: 'scandinavian_fit_clicks' }] }
+            ? { analytics_engine_datasets: [
+                { binding: 'CATALOG', dataset: 'scandinavian_fit_clicks' },
+                { binding: 'TRAFFIC', dataset: 'scandinavian_fit_traffic' },
+              ] }
             : {}),
           vars: {
             ...(legacy ? { LEGACY_HOST: new URL(upstream).hostname } : {}),
