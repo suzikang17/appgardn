@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Find experiments · Appgardn</title>
+    <link rel="stylesheet" href="/discover.css" />
+    <link rel="icon" href="data:," />
+    <script type="module" src="/discover.mjs"></script>
+  </head>
+  <body>
+    <header>
+      <a href="/" class="brand">appgardn</a>
+      <nav><a href="/ideas.html">Niche ideas</a><a href="/experiments.html">Experiments ↗</a></nav>
+    </header>
+    <main>
+      <div class="lead">
+        <div>
+          <small>PRIVATE RESEARCH &nbsp; / &nbsp; US ENGLISH</small>
+          <h1>Find an experiment</h1>
+          <p>
+            Start with a search. Look for a decision people struggle to make, then test one way to help.
+          </p>
+        </div>
+        <label
+          >Experiment<select id="draft">
+            <option value="">New local draft</option>
+          </select></label
+        >
+      </div>
+      <div class="layout">
+        <section>
+          <h2>1 &nbsp; Search the archive</h2>
+          <p>Filter saved DataForSEO results or type a new topic. This page makes no paid requests.</p>
+          <div class="flex">
+            <input
+              id="search"
+              type="search"
+              aria-label="Search saved keywords"
+              placeholder="Topic or keyword"
+            /><button type="button" id="expand">Add variations</button>
+          </div>
+          <div class="flex">
+            <select id="filter" aria-label="Filter signals">
+              <option value="">All signals</option>
+              <option>Shortlist only</option>
+              <option>Growing</option>
+              <option>Specific need</option>
+              <option>Discussion</option>
+              <option>KD ≤10</option>
+              <option>Tool ranks</option>
+              <option>Rankings checked</option></select
+            ><select id="sort" aria-label="Order keywords">
+              <option value="signals">Most signals</option>
+              <option value="volume">Highest volume</option>
+              <option value="growth">Fastest growth</option>
+            </select>
+          </div>
+          <div id="count" role="status"></div>
+          <div class="scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Query</th>
+                  <th>Monthly</th>
+                  <th>Growth</th>
+                  <th>KD</th>
+                </tr>
+              </thead>
+              <tbody id="keywords"></tbody>
+            </table>
+          </div>
+          <details>
+            <summary>How to read these signals</summary>
+            <p>
+              Monthly is estimated US searches. Growth compares the last complete 12 months available with
+              the previous 12. A dash means unknown. KD is the provider’s organic difficulty estimate from
+              0 to 100. A zero can still mean strong competition. Avoid adding overlapping query volumes.
+            </p>
+            <p>
+              Specific need looks for terms such as “under” or “versus”. Growing means at least 20%
+              growth. Discussion marks selected forums in the top ten. Tool ranks looks for words such as
+              “calculator” or “directory” in titles. Tool presence is competition to inspect. None of
+              these labels proves a gap.
+            </p>
+          </details>
+        </section>
+        <section>
+          <h2>2 &nbsp; Check the shortlist</h2>
+          <label
+            >One phrase per line, up to 60<textarea
+              id="terms"
+              rows="6"
+              placeholder="Select a query or enter phrases here"
+            ></textarea>
+          </label>
+          <div id="analysis" aria-live="polite"></div>
+          <details id="results">
+            <summary>Inspect ranking pages</summary>
+            <p>
+              Linking domains count distinct sites that link to the page or the entire site. A page can
+              rank with few links on an established domain. US organic visits are modeled estimates. A
+              dash means unmeasured.
+            </p>
+            <div id="rivals"></div>
+          </details>
+          <details>
+            <summary>Prepare a three-page Apify pilot</summary>
+            <p>
+              Choose three public pages with different data challenges. Test important details against the
+              original pages before expanding.
+            </p>
+            <label>Public HTTPS links, one per line<textarea id="sources" rows="4"></textarea></label>
+            <button id="pilot">Download crawler input ↓</button>
+            <p id="pilot-status" role="status"></p>
+          </details>
+        </section>
+        <section id="test">
+          <h2>3 &nbsp; Define the test</h2>
+          <label id="new"
+            >New site name<input id="title" maxlength="100" placeholder="Name this experiment"
+          /></label>
+          <label
+            >What decision is hard today?<textarea
+              id="gap"
+              rows="6"
+              maxlength="1000"
+              placeholder="Which detail do the leading pages fail to answer?"
+            ></textarea>
+          </label>
+          <label
+            >What action would show interest?<textarea
+              id="hypothesis"
+              rows="4"
+              maxlength="1000"
+              placeholder="People who enter … will open …"
+            ></textarea>
+          </label>
+          <button id="save">Save & open research →</button>
+          <p id="message" role="status">
+            Save your shortlist, then preview the cost of any missing data in Get data. Nothing is
+            published.
+          </p>
+          <div id="links"></div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

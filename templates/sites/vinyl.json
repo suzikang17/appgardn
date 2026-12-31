@@ -1,0 +1,449 @@
+{
+  "palette": "Clay",
+  "motif": "Records",
+  "heading": "Setup guides",
+  "description": "Compare record player stands with vinyl storage by turntable model, room width and LP capacity.",
+  "finder": {
+    "products": [
+      {
+        "brand": "Andover Audio",
+        "name": "SpinStand",
+        "width": 18,
+        "depth": 13.5,
+        "height": 33.5,
+        "records": 150,
+        "style": "rack",
+        "note": "Four-shelf configuration. Check rear plugs carefully on this shallow rack.",
+        "url": "https://www.andoveraudio.com/products/spinstand-audio-component-and-vinyl-record-rack"
+      },
+      {
+        "brand": "Symbol Audio",
+        "name": "Dovetail 1×2.5 Equipment",
+        "width": 18,
+        "depth": 18,
+        "height": 42.25,
+        "records": 150,
+        "style": "tower",
+        "note": "The component opening is only 14⅞ inches wide. Use the top for the deck and check reach at this height.",
+        "url": "https://www.symbolaudio.com/products/dovetail-1-x-2-5-with-equipment-shelf-1"
+      },
+      {
+        "brand": "Line Phono",
+        "name": "Cube",
+        "width": 19.25,
+        "depth": 14.5,
+        "height": 17.875,
+        "records": 90,
+        "topWidth": 17.75,
+        "topDepth": 14.375,
+        "style": "cube",
+        "note": "Raised sides reduce the usable shelf to 17.75 × 14.375 in.",
+        "url": "https://www.linephono.com/products/cube",
+        "spec": "https://www.linephono.com/pages/line-phono-cube-measurements"
+      },
+      {
+        "brand": "Line Phono",
+        "name": "Cube PLUS",
+        "width": 19.25,
+        "depth": 14.5,
+        "height": 27.125,
+        "records": 90,
+        "style": "tower",
+        "note": "An extra accessory shelf above the record bay. The usable top is 17.75 × 14.375 in.",
+        "url": "https://www.linephono.com/products/cube-plus",
+        "topWidth": 17.75,
+        "topDepth": 14.375,
+        "spec": "https://www.linephono.com/pages/line-phono-cube-plus-measurements"
+      },
+      {
+        "brand": "Crosley",
+        "name": "Everett 20¾″",
+        "width": 20.75,
+        "depth": 16,
+        "height": 33.5,
+        "records": 75,
+        "style": "tower",
+        "note": "Single cabinet with rear cable cutouts. Check the clear opening if using an interior shelf.",
+        "url": "https://www.ashleyfurniture.com/p/crosley_everett_record_player_stand/W600000243.html"
+      },
+      {
+        "brand": "Costway",
+        "name": "5-Bay Charging Stand",
+        "width": 21,
+        "depth": 18,
+        "height": 31,
+        "records": 150,
+        "style": "tower",
+        "note": "A powered stand with a middle shelf and divided record storage. Check where the outlet sits relative to the deck.",
+        "url": "https://www.target.com/p/-/A-1007693603"
+      },
+      {
+        "brand": "Line Phono",
+        "name": "Turntable Station",
+        "width": 21.6,
+        "depth": 17.5,
+        "height": 39.5,
+        "records": 200,
+        "style": "tower",
+        "note": "Standard height. Two record bays and a separate shelf for small components.",
+        "url": "https://www.linephono.com/products/turntable-station"
+      },
+      {
+        "brand": "Crosley",
+        "name": "Soho",
+        "width": 21.75,
+        "depth": 17.75,
+        "height": 39,
+        "records": 200,
+        "style": "tower",
+        "note": "Two LP shelves hold about 100 each. Leave space behind the cable cutouts for your plugs.",
+        "url": "https://www.ashleyfurniture.com/p/crosley_soho_turntable_stand/A600021610.html"
+      },
+      {
+        "brand": "FITUEYES",
+        "name": "Picasso RS05",
+        "width": 21.9,
+        "depth": 17.7,
+        "height": 35.4,
+        "records": 120,
+        "style": "tower",
+        "note": "The front display accepts smaller singles. Store 12-inch LPs in the main bay.",
+        "url": "https://fitueyes.com/products/picasso-rs05-record-player-stand"
+      },
+      {
+        "brand": "FITUEYES",
+        "name": "Eiffel RS05",
+        "width": 22.8,
+        "depth": 21.5,
+        "height": 30.7,
+        "records": 120,
+        "style": "rack",
+        "note": "Narrower than the RS10, with the same overall depth. Check the top between the side supports.",
+        "url": "https://fitueyes.com/products/eiffel-rs05-record-player-stand"
+      },
+      {
+        "brand": "Pangea Audio",
+        "name": "Vulcan TT",
+        "width": 23.75,
+        "depth": 18,
+        "height": 27.5,
+        "records": 100,
+        "style": "rack",
+        "note": "The open top measures 23¾ by 18 inches. The component shelf has 7 inches of vertical clearance.",
+        "url": "https://www.audioadvisor.com/products/pangea-audio-turntable-stand-with-vinyl-record-storage-black",
+        "topWidth": 23.75,
+        "topDepth": 18
+      },
+      {
+        "brand": "Pangea Audio",
+        "name": "Vulcan LP Storage Rack",
+        "width": 23.75,
+        "depth": 18,
+        "height": 33.5,
+        "records": 200,
+        "style": "rack",
+        "note": "Two LP levels with 13.1 inches of clear height each. Measure oversized box sets separately.",
+        "url": "https://www.audioadvisor.com/products/pangea-audio-vulcan-lp-storage-rack"
+      },
+      {
+        "brand": "Crosley",
+        "name": "Zoe Component Stand",
+        "width": 28,
+        "depth": 15.75,
+        "height": 28,
+        "records": 120,
+        "style": "wide",
+        "note": "A component shelf sits above two LP bays. Each bay holds about 60 albums.",
+        "url": "https://www.target.com/p/-/A-1012155418"
+      },
+      {
+        "brand": "Crosley",
+        "name": "Liam 28″",
+        "width": 28,
+        "depth": 15.75,
+        "height": 36.25,
+        "records": 120,
+        "style": "wide",
+        "note": "Two forward-facing record bays and an open-back component shelf. Allow space for the amp cables.",
+        "url": "https://www.ashleyfurniture.com/p/crosley_furniture_liam_28_player_stand/W600002007.html"
+      },
+      {
+        "brand": "Crosley",
+        "name": "Zoe 4 Cube",
+        "width": 30,
+        "depth": 15.75,
+        "height": 32.5,
+        "records": 260,
+        "style": "shelf",
+        "note": "Four cubes share the record storage. Check where the rounded edges begin before placing the feet.",
+        "url": "https://www.target.com/p/-/A-1012155404"
+      },
+      {
+        "brand": "IKEA",
+        "name": "KALLAX 2×2",
+        "width": 30.125,
+        "depth": 15.375,
+        "height": 30.125,
+        "records": null,
+        "style": "shelf",
+        "note": "US white unit 206.316.39. IKEA lists a 55 lb top limit and 29 lb shelf limit. Check your shelf loads and follow the wall anchoring instructions.",
+        "url": "https://www.ikea.com/us/en/p/kallax-shelf-unit-white-20631639/"
+      },
+      {
+        "brand": "Crosley",
+        "name": "Asheville Medium",
+        "width": 32.5,
+        "depth": 16,
+        "height": 31,
+        "records": 215,
+        "style": "wide",
+        "note": "A flip bin shares the top with the deck. Confirm the width of the raised platform. Capacity includes 65 in the bin and 150 below.",
+        "url": "https://www.target.com/p/-/A-1012155381"
+      },
+      {
+        "brand": "Symbol Audio",
+        "name": "Dovetail 2×2",
+        "width": 33,
+        "depth": 18,
+        "height": 34,
+        "records": 300,
+        "style": "drawers",
+        "note": "Four pull-out file drawers. Leave floor space in front to browse records.",
+        "url": "https://www.symbolaudio.com/products/dovetail-2-x-2"
+      },
+      {
+        "brand": "Crosley",
+        "name": "Liam Small",
+        "width": 36,
+        "depth": 15,
+        "height": 27,
+        "records": 150,
+        "style": "wide",
+        "note": "Five sections store about 30 LPs each. Check cable clearance on the shallow top.",
+        "url": "https://www.target.com/p/-/A-1012155420"
+      },
+      {
+        "brand": "Crosley",
+        "name": "Skylar",
+        "width": 40,
+        "depth": 15.75,
+        "height": 22.25,
+        "records": 170,
+        "style": "wide",
+        "note": "Low cabinet with enclosed and open storage. Leave clearance for the door.",
+        "url": "https://www.target.com/p/-/A-1014561349"
+      },
+      {
+        "brand": "Crosley",
+        "name": "Greenwich",
+        "width": 40,
+        "depth": 15.75,
+        "height": 22.5,
+        "records": 165,
+        "style": "wide",
+        "note": "Six vertical compartments share the 80 lb storage limit. Check the weight of heavier jackets.",
+        "url": "https://www.ashleyfurniture.com/p/crosley_furniture_greenwich_40_record_player_stand/A600085778.html"
+      },
+      {
+        "brand": "FITUEYES",
+        "name": "Eiffel RS10",
+        "width": 42.5,
+        "depth": 21.5,
+        "height": 30.7,
+        "records": 120,
+        "style": "wide",
+        "note": "The wider Eiffel has four record compartments. Measure the usable platform before adding speakers.",
+        "url": "https://fitueyes.com/products/eiffel-rs10-record-player-stand"
+      },
+      {
+        "brand": "Crosley",
+        "name": "Asheville Large",
+        "width": 47,
+        "depth": 16,
+        "height": 31,
+        "records": 350,
+        "style": "long",
+        "note": "The center platform sits between two flip bins. Ask for its width before placing a deck or speakers.",
+        "url": "https://www.ashleyfurniture.com/p/crosley_furniture_asheville_47_record_player_stand/A600086950.html"
+      },
+      {
+        "brand": "Symbol Audio",
+        "name": "Dovetail 3×2.5 Equipment",
+        "width": 48,
+        "depth": 18,
+        "height": 40,
+        "records": 450,
+        "style": "drawers",
+        "note": "This version has a component shelf above six drawers. The flip-bin version has a different top.",
+        "url": "https://www.symbolaudio.com/products/dovetail-3-x-2-5-with-equipment-shelf"
+      },
+      {
+        "brand": "Crosley",
+        "name": "Cameron Corner",
+        "width": 50,
+        "depth": 19.88,
+        "height": 26.75,
+        "records": 230,
+        "style": "wide",
+        "note": "Tapered back. The front width overstates usable space at the rear. Check the corner footprint.",
+        "url": "https://www.crosleyfurniture.com/cameron-corner-record-player-cabinet-with-vinyl-storage-cf1177",
+        "spec": "https://www.ashleyfurniture.com/p/crosley_furniture_cameron_50_corner_record_player_cabinet/W600002088.html"
+      },
+      {
+        "brand": "Symbol Audio",
+        "name": "Aero 51″ LP Audio",
+        "width": 51,
+        "depth": 20,
+        "height": 34.5,
+        "records": 220,
+        "style": "wide",
+        "note": "Two swivel bins and two equipment shelves. Check the height of your amplifier.",
+        "url": "https://www.symbolaudio.com/products/aero-51-lp-audio-console"
+      },
+      {
+        "brand": "Crosley",
+        "name": "Nashville 60″",
+        "width": 60,
+        "depth": 15.88,
+        "height": 33.63,
+        "records": 280,
+        "style": "long",
+        "note": "The two lower sections divide storage unevenly, with room for about 90 and 190 records.",
+        "url": "https://www.ashleyfurniture.com/p/crosley_furniture_nashville_60_record_player_stand/A600085952.html"
+      },
+      {
+        "brand": "Crosley",
+        "name": "Asheville Low",
+        "width": 60.13,
+        "depth": 16,
+        "height": 20.5,
+        "records": 310,
+        "style": "long",
+        "note": "Two bins flank the center platform. Measure the platform separately and allow room to flip through the bins.",
+        "url": "https://www.target.com/p/-/A-1011407453"
+      },
+      {
+        "brand": "Symbol Audio",
+        "name": "Dovetail 4×2",
+        "width": 63.5,
+        "depth": 18,
+        "height": 34,
+        "records": 600,
+        "style": "drawers",
+        "note": "Eight drawers open toward the listener. Check the space in front as well as the wall width.",
+        "url": "https://www.symbolaudio.com/products/dovetail-4-x-2"
+      },
+      {
+        "brand": "Symbol Audio",
+        "name": "Aero 76½″ Sonos LP",
+        "width": 76.5,
+        "depth": 20,
+        "height": 36.25,
+        "records": 330,
+        "style": "long",
+        "note": "Three swivel bins and a broad top. Allow room for the bins to tilt forward.",
+        "url": "https://www.symbolaudio.com/products/aero-76-5-sonos-lp-console"
+      }
+    ],
+    "models": [
+      {
+        "name": "Audio-Technica AT-LP60X",
+        "width": 14.15,
+        "depth": 14.7,
+        "url": "https://docs.audio-technica.com/us/at_lp60x_um_162501370_v2_en_web_190502.pdf#page=12"
+      },
+      {
+        "name": "Audio-Technica AT-LP120XUSB",
+        "width": 17.8,
+        "depth": 13.86,
+        "url": "https://docs.audio-technica.com/eu/AT-LP120XUSB_UM_162501380_V1_EN_web_190312.pdf#page=16"
+      },
+      {
+        "name": "Fluance RT82",
+        "width": 16.5,
+        "depth": 14.25,
+        "url": "https://www.fluance.com/mwdownloads/download/link/id/1524"
+      },
+      {
+        "name": "Fluance RT85",
+        "width": 16.5,
+        "depth": 14.25,
+        "url": "https://www.fluance.com/mwdownloads/download/link/id/1524"
+      },
+      {
+        "name": "Pro-Ject Debut Carbon DC",
+        "width": 16.34,
+        "depth": 12.6,
+        "url": "https://pro-jectusa.com/wp-content/uploads/2020/05/Pro-Ject-Debut-Carbon-DC-User-Manual.pdf#page=7"
+      },
+      {
+        "name": "Rega Planar 1",
+        "width": 17.6,
+        "depth": 14.17,
+        "url": "https://www.rega.co.uk/products/planar-1"
+      },
+      {
+        "name": "Technics SL-1200MK7",
+        "width": 17.84,
+        "depth": 13.9,
+        "url": "https://www.technics.com/ca/products/dj-series/sl-1200mk7/"
+      },
+      {
+        "name": "U-Turn Orbit Basic",
+        "width": 16.75,
+        "depth": 12.5,
+        "url": "https://uturnaudio.com/products/orbit-basic-turntable"
+      }
+    ]
+  },
+  "pages": [
+    {
+      "title": "Measure with the lid open",
+      "slug": "turntable-clearance",
+      "category": "Fit",
+      "summary": "A deck can fit with the dust cover closed and still hit the wall when you lift it.",
+      "body": "Set the player on a table away from the wall and plug in its usual cables. Place a book upright behind it, then open the lid slowly. Slide the book forward until it just clears the furthest point the hinge or cables reach.\n\n## Use the full depth\nMeasure from the front edge of the player to the book. Enter that number as the depth needed. The finder assumes you want this full footprint on the console. If the console sits away from the wall, measure that gap separately.\n\n## Check the feet\nMark the position of all four feet on paper. Compare that outline with the usable top, including any side rails. Also check the open lid height if a shelf hangs above the console.",
+      "link": ""
+    },
+    {
+      "title": "Plan for speakers on the same top",
+      "slug": "speaker-spacing",
+      "category": "Fit",
+      "summary": "Turn a deck and two speakers into one width measurement before shopping.",
+      "body": "Lay out the equipment where you want it. Measure both speakers at their widest points, including any isolation pads. Add the gap you want between the deck and each speaker.\n\n## A worked example\nAn 18-inch deck, two 7-inch speakers and two 2-inch gaps need 36 inches. Enter 18 for deck width and 18 for extra width. For depth use the deepest component with its cables attached.\n\n## Try separate stands\nIf your speakers have their own stands, set extra width to zero. Separate stands also let you move the speakers independently and reduce vibration reaching the deck.",
+      "link": ""
+    },
+    {
+      "title": "Leave room for the next crate",
+      "slug": "record-storage",
+      "category": "Storage",
+      "summary": "Estimate storage using the sleeves and box sets you actually own.",
+      "body": "Measure a comfortable row of 20 albums from your collection. Include a few gatefolds and keep the outer sleeves on. Multiply that row length by five to estimate the space 100 similar albums would take.\n\n## Compare with the listing\nEnter your current count plus the records you expect to add. Manufacturer capacities are approximate. A drawer that holds 75 thin jackets may take fewer deluxe releases. Check the interior dimensions against your sample row.\n\n## Check the room in front\nMark the cabinet footprint on the floor with tape. For drawers and tilt-out bins, check how far they extend and where you will stand while browsing.",
+      "link": ""
+    },
+    {
+      "title": "Small record player stands compared",
+      "slug": "small-record-player-stands",
+      "category": "Comparisons",
+      "summary": "Fitting a turntable into 24 inches of wall space starts with the usable shelf.",
+      "body": "A narrow room still needs front-to-back space. The Andover SpinStand is 18 inches wide but only 13.5 inches deep. An AT-LP60X is just 14.15 inches across, yet its 14.70-inch depth exceeds that rack by 1.20 inches.\n\n## When the outer width misleads\nThe Line Phono Cube is 19.25 inches across on the outside. Between its sides, the top is 17.75 inches wide. Audio-Technica lists the AT-LP120XUSB at 17.80 inches wide. That is about 1.3 mm too wide for the full body to sit between those sides. Check the exact geometry before ordering.\n\n## Try a deeper top\nFor a 24-inch wall opening, compare the Line Phono Turntable Station and FITUEYES Picasso RS05. Both have external depths above 17 inches. Confirm the usable shelf and cable space with the maker.",
+      "link": "https://www.linephono.com/pages/line-phono-cube-measurements"
+    },
+    {
+      "title": "Can an IKEA KALLAX hold your turntable?",
+      "slug": "ikea-kallax-turntable",
+      "category": "Comparisons",
+      "summary": "Check how much depth remains for cables and a hinged lid on the US 2×2 KALLAX.",
+      "body": "The white US KALLAX 206.316.39 measures 30⅛ inches wide and 15⅜ inches deep. Check the article number because older versions can differ.\n\n## Measure the remaining depth\nWith an AT-LP60X flush to the front edge, the difference between listed depths is just under 0.7 inches. For an AT-LP120XUSB it is about 1.5 inches. Neither number accounts for plugs or the arc of a lid. Measure those with your own player plugged in.\n\n## Check the weight limits\nIKEA lists 55 lb for the top and 29 lb per shelf. Weigh a representative stack of your records before estimating how many fit. Follow the maker’s anchoring instructions.",
+      "link": "https://www.ikea.com/us/en/p/kallax-shelf-unit-white-20631639/"
+    },
+    {
+      "title": "How to measure a corner record player stand",
+      "slug": "corner-record-player-stand",
+      "category": "Comparisons",
+      "summary": "A 50-inch front edge does not give you 50 inches of usable width beside the wall.",
+      "body": "A tapered cabinet gets narrower toward the corner. The Crosley Cameron is listed at 50 inches wide and 19.88 inches deep. Those two numbers alone cannot prove a rectangular deck will fit.\n\n## Make a paper template\nTrace the outline of your deck on paper. Include the rear plugs, then mark how far back the lid travels. Ask the maker for a top view with the length of the rear edge and each angled side.\n\n## Check access\nLay out the outline at floor level with removable tape. Leave space to reach the rear cables, browse records and open the cabinet past nearby trim.",
+      "link": "https://www.ashleyfurniture.com/p/crosley_furniture_cameron_50_corner_record_player_cabinet/W600002088.html"
+    }
+  ]
+}

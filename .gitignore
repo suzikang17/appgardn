@@ -1,3 +1,16 @@
 node_modules/
 .wrangler/
 .dev.vars
+dist/
+.env
+.env.*
+!.env.example
+playwright-report/
+test-results/
+.namespace-smoke/
+
+.appgardn/
+
+# Optional seller photos for local catalog previews
+/studio/ladder*.webp
+/studio/nordic.*.webp

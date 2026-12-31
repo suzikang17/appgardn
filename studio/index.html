@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Appgardn Studio</title>
+    <link rel="stylesheet" href="/studio.css" />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <header>
+      <div class="logo">
+        <svg viewBox="0 0 32 32" width="33" height="33" fill="currentColor">
+          <path d="M14 28C2 28 0 17 1 10c11 0 14 5 13 18M16 23C14 9 20 3 31 3c1 12-5 20-15 20" />
+          <path
+            d="M15 30Q16 17 25 10M15 30Q13 22 7 17"
+            fill="none"
+            stroke="white"
+            stroke-width="1.7"
+          /></svg
+        >appgardn
+      </div>
+      <span class="slash">/</span
+      ><select id="projects" aria-label="Your sites"></select>
+      <button id="new" class="quiet">＋ New site</button>
+      <div class="spacer"></div>
+      <a class="experiments" href="/experiments.html">Experiments</a> <span id="saved"></span
+      ><button id="save">Save</button><button id="publish" class="solid">Publish <span>↗</span></button>
+    </header>
+    <main>
+      <aside>
+        <nav id="tabs">
+          <button data-tab="site">Site</button><button data-tab="pages">Pages</button
+          ><button data-tab="launch">Launch</button>
+        </nav>
+        <div id="form"></div>
+      </aside>
+      <section class="canvas">
+        <div class="tools">
+          <div class="devices">
+            <button aria-label="Desktop preview" title="Desktop preview" id="desktop" aria-pressed="true">
+              <svg width="18" height="18" viewBox="0 0 24 24">
+                <rect x="2" y="3" width="20" height="14" rx="2" />
+                <path d="M12 17v4M7 21h10" />
+              </svg>
+            </button>
+            <button aria-label="Mobile preview" title="Mobile preview" id="mobile" aria-pressed="false">
+              <svg width="17" height="18" viewBox="0 0 24 24">
+                <rect x="6" y="2" width="12" height="20" rx="2" />
+                <path d="M11 19h2" />
+              </svg>
+            </button>
+          </div>
+          <button id="home" class="quiet" title="Return to preview homepage">
+            <span class="dot"></span><span id="address"></span>
+          </button>
+          <a target="_blank" rel="noopener" id="open">Preview ↗</a>
+        </div>
+        <div class="stage"><iframe id="preview" title="Site preview"></iframe></div>
+      </section>
+    </main>
+    <div class="toast" role="status" hidden></div>
+    <dialog>
+      <form id="modal">
+        <div class="dialogHead">
+          <h2 id="title"></h2>
+          <button type="button" aria-label="Close" id="close" class="quiet">✕</button>
+        </div>
+        <div id="fields"></div>
+        <p class="error" role="alert"></p>
+        <button id="submit" class="solid">Create site</button>
+      </form>
+    </dialog>
+    <script type="module" src="/studio.mjs"></script>
+  </body>
+</html>

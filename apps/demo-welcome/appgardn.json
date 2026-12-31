@@ -1,0 +1,6 @@
+{
+  "namespace": "demo",
+  "app": "welcome",
+  "framework": "react-vite",
+  "proxyMode": "default"
+}

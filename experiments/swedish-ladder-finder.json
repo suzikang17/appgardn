@@ -1,0 +1,114 @@
+{
+  "slug": "swedish-ladder-finder",
+  "terms": [
+    "swedish ladder",
+    "swedish wall ladder",
+    "stall bars",
+    "swedish ladder for adults",
+    "best swedish ladder",
+    "best swedish ladder for adults",
+    "freestanding swedish ladder",
+    "swedish ladder exercises",
+    "stall bar exercises",
+    "swedish ladder wall gym",
+    "swedish ladder dimensions",
+    "swedish ladder attachments"
+  ],
+  "hypothesis": "People choosing stall bars for their home will enter ceiling height and width, then open a candidate listing to verify its specifications.",
+  "gap": "Seller pages give dimensions in different ways. Separate frame height from installation minimum and base footprint. Flag unknowns and send readers to the exact listing.",
+  "sources": [
+    "https://www.peakpilates.com/products/benchk-700",
+    "https://beyond-balance.net/products/freestanding-custom",
+    "https://synergeefitness.com/products/synergee-swedish-ladder"
+  ],
+  "checks": [
+    [
+      "$689.00",
+      "26 3/8",
+      "94 1/2",
+      "Minimum installation height: 98 1/2"
+    ],
+    [
+      "$1,350.00",
+      "90'' tall x 34\" wide",
+      "52\" wide x 60\" deep"
+    ],
+    [
+      "$179.95",
+      "85 inches tall and 32 inches wide",
+      "adjustable pull-up bar and removable dip station"
+    ]
+  ],
+  "partners": [
+    {
+      "name": "Synergee",
+      "url": "https://synergeefitness.com/pages/affiliate-program",
+      "note": "10% advertised. First application candidate. Check publisher approval, the eligible SKU and final price.",
+      "kind": "fixed",
+      "rate": 10
+    },
+    {
+      "name": "VitaBarre",
+      "url": "https://vitabarre.com/affiliate/",
+      "kind": "fixed",
+      "rate": 10,
+      "note": "Business website program with tracked banners. Quarterly payouts after returns. Confirm VSB 36 eligibility, deep links, geography and permission for social traffic. No approval assumed."
+    },
+    {
+      "name": "Rogue Fitness",
+      "url": "https://www.roguefitness.com/rogue-affiliate-program",
+      "note": "4% on eligible purchases. Updated website required. Check exclusions for the Stall Bar 3.0. No commission assumed for shipping, tax or returns.",
+      "kind": "fixed",
+      "rate": 4
+    },
+    {
+      "name": "WoodandHearts",
+      "url": "https://woodandhearts.com/pages/collaboration",
+      "note": "$8–$50 per fulfilled referral. Selected products. Family-focused catalog. Verify which items qualify.",
+      "kind": "unknown",
+      "rate": null
+    },
+    {
+      "name": "Goodevas",
+      "url": "https://goodevas.com/pages/collab",
+      "note": "Application, no rate verified. Family products. Check content requirements and compensation before expansion.",
+      "kind": "unknown",
+      "rate": null
+    },
+    {
+      "name": "BenchK US",
+      "url": "https://benchk.us/affiliate",
+      "note": "Physical showroom program. The US program describes an installed showroom. Web-only eligibility unconfirmed.",
+      "kind": "unknown",
+      "rate": null
+    },
+    {
+      "name": "Avenlur",
+      "url": "https://avenlur.com/pages/collaboration",
+      "note": "Creator collaborations. Social content program. No general site commission verified.",
+      "kind": "unknown",
+      "rate": null
+    },
+    {
+      "name": "Beyond Balance",
+      "url": "https://beyond-balance.net/collections/shop",
+      "note": "No public terms confirmed. Important comparison brand. Assume zero income until an offer is confirmed.",
+      "kind": "unknown",
+      "rate": null
+    },
+    {
+      "name": "GMWD",
+      "url": "https://gmwdfitness.com/products/swedish-ladder-sl01",
+      "note": "No public terms confirmed. Include for price comparison. Check publisher terms directly before assigning revenue.",
+      "kind": "unknown",
+      "rate": null
+    },
+    {
+      "name": "VEVOR",
+      "url": "https://affiliate-program.vevor.com/",
+      "note": "Affiliate channel listed. No ladder-specific commission or availability confirmed.",
+      "kind": "unknown",
+      "rate": null
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "startUrls": [
+    {
+      "url": "https://www.roguefitness.com/rogue-stall-bar-3-0"
+    },
+    {
+      "url": "https://beyond-balance.net/products/wall-mounted-custom"
+    },
+    {
+      "url": "https://benchk.us/products/benchk-221w-wall-bar"
+    },
+    {
+      "url": "https://vitabarre.com/vsb-series-36-wide-stall-bars-swedish-bars-with-chin-up-bar/"
+    },
+    {
+      "url": "https://gmwdfitness.com/products/swedish-ladder-sl01"
+    },
+    {
+      "url": "https://www.movestrongfit.com/shop/stall-bar-system"
+    },
+    {
+      "url": "https://www.vevor.com/climbing-bars-c_14084/vevor-swedish-ladder-wall-gym-9-level-330lbs-swedish-ladder-suspension-trainer-p_010848043980"
+    },
+    {
+      "url": "https://www.thebeamstore.com/collections/stall-bars-1/products/78-tall-x-28-wide-swedish-stall-bars-commercial-grade-free-shipping-sale"
+    },
+    {
+      "url": "https://www.thebeamstore.com/collections/stall-bars-1/products/94-tall-x-28-wide-swedish-stall-bars-commercial-grade-free-shipping-sale"
+    },
+    {
+      "url": "https://www.thebeamstore.com/collections/stall-bars-1/products/78-tall-x-48-wide-swedish-stall-bars-commercial-grade-free-shipping-sale"
+    },
+    {
+      "url": "https://www.thebeamstore.com/collections/stall-bars-1/products/94-tall-x-48-wide-swedish-stall-bars-commercial-grade-free-shipping-sale"
+    }
+  ],
+  "crawlerType": "playwright:adaptive",
+  "maxCrawlDepth": 0,
+  "maxCrawlPages": 11,
+  "maxResults": 11,
+  "maxConcurrency": 1,
+  "maxRequestRetries": 0,
+  "respectRobotsTxtFile": true,
+  "useSitemaps": false,
+  "htmlTransformer": "none",
+  "saveHtmlAsFile": true,
+  "saveMarkdown": true,
+  "summarize": false
+}

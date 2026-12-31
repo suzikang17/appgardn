@@ -1,0 +1,25 @@
+{
+  "startUrls": [
+    {
+      "url": "https://www.peakpilates.com/products/benchk-700"
+    },
+    {
+      "url": "https://beyond-balance.net/products/freestanding-custom"
+    },
+    {
+      "url": "https://synergeefitness.com/products/synergee-swedish-ladder"
+    }
+  ],
+  "crawlerType": "playwright:adaptive",
+  "maxCrawlDepth": 0,
+  "maxCrawlPages": 3,
+  "maxResults": 3,
+  "maxConcurrency": 1,
+  "maxRequestRetries": 0,
+  "respectRobotsTxtFile": true,
+  "useSitemaps": false,
+  "htmlTransformer": "none",
+  "saveHtmlAsFile": true,
+  "saveMarkdown": true,
+  "summarize": false
+}
