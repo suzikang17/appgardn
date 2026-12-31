@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Demand test · Appgardn</title>
+    <link rel="stylesheet" href="/studio.css" />
+    <link rel="stylesheet" href="/experiments.css" />
+    <link rel="stylesheet" href="/demand.css" />
+    <link rel="stylesheet" href="/lab.css" />
+    <link rel="icon" href="data:," />
+  </head>
+  <body>
+    <header>
+      <a class="logo" href="/">appgardn</a><span class="slash">/</span
+      ><a href="/experiments.html">Experiments</a>
+      <div class="spacer"></div>
+      <a id="editor">Edit site ↗</a>
+    </header>
+    <main>
+      <div class="top">
+        <div>
+          <small>DEMAND TEST</small>
+          <h1 id="name">Opening experiment…</h1>
+        </div>
+        <button id="export">Export results ↓</button>
+      </div>
+      <div id="board" hidden>
+        <div class="stats">
+          <div id="advice"></div>
+          <div id="progress"></div>
+          <div id="outcome"></div>
+        </div>
+        <section id="lab" class="item">
+          <div class="release">
+            <h2>Niche research</h2>
+            <span id="labStats"></span><a id="discover" href="/discover.html">Find experiments</a> <a href="#market">Search demand ↓</a>
+          </div>
+          <div class="tabs">
+            <button data-pane="gaps">Find gaps</button><button data-pane="rivals">Competitors</button
+            ><button data-pane="money">Affiliate options</button
+            ><button data-pane="collect">Get data</button>
+          </div>
+          <div id="gaps" class="pane">
+            <p>
+              Look for a question that keeps coming up, check whether the leading pages answer it, then
+              test one useful improvement. Search volume alone cannot prove a gap.
+            </p>
+            <div id="opportunity" hidden></div><div id="leads"></div>
+            <details id="leadEditor">
+              <summary>Save a research idea</summary>
+              <form id="lead">
+                <div class="pair">
+                  <label
+                    >Idea name<input
+                      name="name"
+                      maxlength="180"
+                      placeholder="A decision people struggle with"
+                      required
+                  /></label>
+                  <label
+                    >Related search<input name="query" list="searchWords" required maxlength="300"
+                  /></label>
+                </div>
+                <label
+                  >Source or discussion URL<input name="url" type="url" required placeholder="https://"
+                /></label>
+                <label
+                  >What is missing and how would you test it?<textarea
+                    name="note"
+                    required
+                    maxlength="800"
+                    rows="2"
+                  ></textarea>
+                </label>
+                <button>Save idea</button> <small>Reuse a name to update it.</small>
+              </form>
+            </details>
+            <div class="gapTools">
+              <h3>Queries to investigate</h3>
+              <select aria-label="Filter research signals" id="gapFilter">
+                <option value="all">All signals</option>
+                <option value="discussion">Discussion results</option>
+                <option value="specialist">Smaller link profiles</option>
+                <option value="constraint">Specific constraints</option>
+                <option value="tool">Existing tools</option>
+                <option value="unchecked">Needs ranking check</option>
+              </select>
+            </div>
+            <p>
+              Signals are clues. Discussions may expose friction, while a competing calculator might
+              already answer the question. Open a query to inspect result titles. A small link profile
+              means a result from a measured domain with 100 or fewer linking domains. Discussion labels
+              are inferred from titles or domains.
+            </p>
+            <div class="labscroll" id="gapRows"></div>
+            <datalist id="searchWords"></datalist>
+          </div>
+          <div id="rivals" class="pane" hidden>
+            <p>
+              Compare the domains found in organic results. Select relevant sites and use
+              <b>Get data</b> to preview a traffic and backlink lookup.
+            </p>
+            <div class="labscroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Domain</th>
+                    <th>Queries</th>
+                    <th>Best rank</th>
+                    <th>Est. US clicks/mo</th>
+                    <th>Linking domains</th>
+                    <th>Backlinks</th>
+                  </tr>
+                </thead>
+                <tbody id="rivalRows"></tbody>
+              </table>
+            </div>
+            <button id="compare">Compare selected domains →</button>
+            <p>
+              Traffic is DataForSEO’s US English organic estimate for the whole domain. Link counts are
+              global. Check the ranking page before drawing conclusions. A dash indicates missing data.
+              Click a domain to see which queries it ranks for.
+            </p>
+            <div id="appearances"></div>
+          </div>
+          <div id="money" class="pane" hidden>
+            <p>
+              Verify rates on the merchant’s own terms page. Confirm the category, country and qualifying
+              purchases before using a rate.
+            </p>
+            <div id="partners"></div>
+            <details>
+              <summary>Save a partner program</summary>
+              <form id="partner">
+                <div class="pair">
+                  <label>Program<input name="name" required maxlength="180" /></label
+                  ><label
+                    >Source URL<input type="url" name="url" required placeholder="https://"
+                  /></label>
+                </div>
+                <div class="pair">
+                  <label
+                    >Rate type<select name="kind">
+                      <option value="fixed">Published rate</option>
+                      <option value="ceiling">Up to</option>
+                      <option value="unknown">Unconfirmed</option>
+                    </select></label
+                  ><label
+                    >Commission %<input type="number" name="rate" min="0" max="100" step="0.01" required
+                  /></label>
+                </div>
+                <label
+                  >Eligibility and limits<textarea
+                    name="note"
+                    required
+                    maxlength="800"
+                    rows="2"
+                  ></textarea>
+                </label>
+                <button>Save program</button> <small>Reuse a name to update it.</small>
+              </form>
+            </details>
+            <h3>What could a visit be worth?</h3>
+            <p>
+              Illustrative inputs only. Adjust with your own results. This estimates gross commission
+              before returns and costs.
+            </p>
+            <div id="calculator">
+              <label>Monthly visits<input id="visits" type="number" min="0" value="1000" /></label>
+              <label
+                >Click out %<input id="out" type="number" min="0" max="100" value="10" step="any"
+              /></label>
+              <label
+                >Buy after click %<input id="buy" type="number" min="0" max="100" value="2" step="any"
+              /></label>
+              <label>Order USD<input id="order" type="number" min="0" value="200" step="any" /></label>
+              <label
+                >Commission %<input id="cut" type="number" min="0" max="100" value="3" step="any"
+              /></label>
+            </div>
+            <output id="earnings"></output>
+          </div>
+          <div id="collect" class="pane" hidden>
+            <p>
+              Start with a product or problem. Try adding a model, space limit, budget or compatibility
+              question. Use separate drafts for separate markets.
+            </p>
+            <details>
+              <summary>Generate search variations for free</summary>
+              <p>
+                Use * for the topic. Replace the examples with constraints your audience mentions. Edit
+                the list before looking up volume.
+              </p>
+              <div class="pair">
+                <label>Topic<input id="topic" placeholder="e.g. bike rack" maxlength="65" /></label
+                ><label
+                  >Search patterns<textarea rows="5" id="patterns">
+* for small spaces
+* with storage
+* size guide
+how to measure *
+* compatibility
+* calculator
+* alternatives
+best * for renters</textarea
+                  >
+                </label>
+              </div>
+              <button id="expandSeed" type="button">Prepare phrases ↓</button>
+            </details>
+            <form id="batch">
+              <label
+                >DataForSEO · US English<select name="mode">
+                  <option value="discover">1 · Discover up to 100 suggestions for one seed</option>
+                  <option value="volume">2 · Look up monthly volume for up to 300 phrases</option>
+                  <option value="rankings">3 · Inspect organic results for up to 10 phrases</option>
+                  <option value="domains">4 · Estimate traffic and links for up to 50 domains</option>
+                </select></label
+              >
+              <label
+                >One phrase or domain per line<textarea
+                  name="input"
+                  required
+                  rows="4"
+                  placeholder="e.g. desktop speaker stands"
+                ></textarea>
+              </label>
+              <button class="solid">Preview cost and cache</button>
+            </form>
+            <p id="estimate" role="status"></p>
+            <button id="purchase" hidden></button>
+            <p>
+              Previewing is free. Running a paid request uses your local DataForSEO credentials. Estimates
+              use the last observed rates. Check current pricing before purchase. Full responses stay in
+              the private Studio cache. New rows merge into this experiment.
+            </p>
+            <details>
+              <summary>Research history</summary>
+              <div id="runs"></div>
+            </details>
+          </div>
+        </section>
+        <section class="item market" id="market">
+          <div class="release">
+            <h2>Search demand</h2>
+            <span id="terms"></span><a href="#testing">View pilot &amp; targets ↓</a>
+          </div>
+          <p id="source"></p>
+          <div id="discovery">
+            <h3>Opportunities to test</h3>
+            <div id="ideas"></div>
+            <div class="options">
+              <input
+                id="query"
+                type="search"
+                aria-label="Filter keywords"
+                placeholder="Search groups and phrases"
+              />
+              <select id="intent" aria-label="Search intent">
+                <option value="">All intents</option>
+                <option value="transactional">Transactional</option>
+                <option value="commercial">Commercial</option>
+                <option value="informational">Informational</option>
+                <option value="navigational">Navigational</option>
+                <option value="unknown">Unclassified</option>
+              </select>
+              <select id="coverage" aria-label="Research coverage">
+                <option value="reported">Reported volume</option>
+                <option value="checked">Organic results checked</option>
+                <option value="missing">Unreported volume</option>
+                <option value="all">All groups</option>
+              </select>
+              <button id="resetSearch">Reset</button>
+            </div>
+            <div id="count" role="status"></div>
+            <div class="scroll">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Keyword group</th>
+                    <th>Monthly</th>
+                    <th>Intent</th>
+                    <th>Ad competition</th>
+                    <th>Top organic result</th>
+                  </tr>
+                </thead>
+                <tbody id="keywords"></tbody>
+              </table>
+            </div>
+            <p>
+              Open a group for its phrases, monthly history and competitors. A shared estimate appears
+              once. Related groups can still overlap. A dash means the data is unavailable.
+            </p>
+          </div>
+          <details>
+            <summary>Update research</summary>
+            <form id="keywordsForm">
+              <label>DataForSEO results<input id="files" type="file" multiple accept=".json" /></label>
+              <p>
+                Choose saved volume, suggestions, difficulty and organic results JSON files together.
+                Files stay local. Review the phrases before replacing the current set.
+              </p>
+              <label
+                >Source, market and date<input
+                  name="source"
+                  maxlength="250"
+                  required
+                  placeholder="DataForSEO · US · Dec 2026"
+              /></label>
+              <label
+                >Raw phrases, one per line with optional volume after a comma<textarea
+                  name="words"
+                  rows="5"
+                  required
+                  placeholder="record player stand,40500"
+                ></textarea>
+              </label>
+              <button>Save keywords</button>
+            </form>
+          </details>
+        </section>
+        <div class="columns" id="testing">
+          <div>
+            <section class="item">
+              <h2>What would prove demand?</h2>
+              <form id="plan">
+                <label
+                  >Hypothesis<textarea
+                    name="hypothesis"
+                    rows="3"
+                    placeholder="Which people will take what action, and why?"
+                    required
+                    maxlength="1000"
+                  ></textarea>
+                </label>
+                <div class="trio">
+                  <label>Visits<input name="sample" min="1" required type="number" /></label
+                  ><label id="actLabel"
+                    >Engaged %<input name="engage" min="1" max="100" required type="number" /></label
+                  ><label
+                    >Converted %<input name="convert" min="1" max="100" required type="number"
+                  /></label>
+                </div>
+                <p id="definition"></p>
+                <p>
+                  These are adjustable targets for the traffic test. Both rates use all visits as the
+                  denominator.
+                </p>
+                <button>Save targets</button>
+              </form>
+            </section>
+          </div>
+          <div>
+            <section class="item">
+              <h2>Local pilot</h2>
+              <p id="task"></p>
+              <div class="metrics" id="pilot"></div>
+              <p>
+                Start with five people. Aim for three engaged visitors and two conversions. Each step
+                counts once per session.
+              </p>
+              <button id="run" class="solid">Start local session →</button>
+              <details>
+                <summary>Session notes</summary>
+                <div id="notes"></div>
+              </details>
+            </section>
+            <section class="item">
+              <h2>Traffic test</h2>
+              <div id="traffic"></div>
+              <p>
+                Enter a cumulative snapshot from your analytics. Exclude internal tests and bots. Only the
+                latest snapshot drives the recommendation. Local sessions stay separate.
+              </p>
+              <details>
+                <summary>Record traffic</summary>
+                <form id="trafficForm">
+                  <label
+                    >Source, page and date range<input
+                      name="source"
+                      maxlength="200"
+                      required
+                      placeholder="Organic · homepage · Jan 1–31"
+                  /></label>
+                  <div class="trio">
+                    <label>Visits<input name="visits" type="number" min="1" required /></label
+                    ><label>Engaged<input name="actions" type="number" min="0" required /></label
+                    ><label>Converted<input name="clicks" type="number" min="0" required /></label>
+                  </div>
+                  <p>Use counts of visits. Conversions must be a subset of engaged visits.</p>
+                  <button>Save snapshot</button>
+                </form>
+                <div id="history"></div>
+              </details>
+            </section>
+            <section class="item">
+              <h2>Decision log</h2>
+              <div id="decisions"></div>
+              <form id="decision">
+                <label
+                  >Next step<select name="choice">
+                    <option>Keep testing</option>
+                    <option>Iterate</option>
+                    <option>Expand</option>
+                    <option>Pause</option>
+                  </select></label
+                >
+                <label
+                  >Why?<textarea
+                    name="note"
+                    maxlength="1000"
+                    required
+                    rows="2"
+                    placeholder="Evidence and what to try next"
+                  ></textarea>
+                </label>
+                <button>Record decision</button>
+              </form>
+            </section>
+          </div>
+        </div>
+        <p>Private to this Studio. Research and session notes stay on disk outside the site build.</p>
+      </div>
+    </main>
+    <dialog id="runner">
+      <div class="row"><strong id="signals"></strong><button id="cancel">Discard</button></div>
+      <iframe title="Test draft"></iframe>
+      <form id="session">
+        <input
+          aria-label="Session notes"
+          placeholder="Anonymous notes, friction or missing options"
+          maxlength="1000"
+          name="note"
+        /><button class="solid">Save session</button>
+      </form>
+      <p role="alert" id="sessionError"></p>
+    </dialog>
+    <div class="toast" role="status" hidden></div>
+    <script type="module" src="/demand.mjs"></script>
+  </body>
+</html>

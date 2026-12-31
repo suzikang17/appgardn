@@ -1,3 +1,8 @@
+import { scan, saveExperiment } from './research/discover.mjs';
+import { pilotInput } from './research/pilot.mjs';
+import { blank } from '../studio/model.mjs';
+import { collect, records } from './research/lab.mjs';
+import { readPlan, changePlan, persist } from './sites/demand.mjs';
 import { domainInventory } from './sites/account.mjs';
 import { checkDomain } from './sites/domains.mjs';
 import { experiment } from './sites/history.mjs';
@@ -8,20 +13,37 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { files } from '../studio/render.mjs';
 import { address, validate } from '../studio/model.mjs';
-import { assets, root, dataDir, save, load, list, deploy, build } from './sites/build.mjs';
+import { assets, root, dataDir, save, load, list, deploy, build, sitePath } from './sites/build.mjs';
 const mime = {
   '.html': 'text/html',
   '.js': 'text/javascript',
   '.mjs': 'text/javascript',
   '.css': 'text/css',
   '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
+  '.pdf': 'application/pdf',
   '.txt': 'text/plain',
   '.xml': 'application/xml',
 };
 const ui = [
+  'discover.html',
+  'discover.mjs',
+  'discover.css',
+  'ideas.html',
+  'ideas.js',
+  'ideas.css',
+  'lab.mjs',
+  'lab.css',
+  'demand.html',
+  'demand.css',
+  'demand.mjs',
+  'demand-model.mjs',
+  'market.mjs',
+  'market-view.mjs',
   'experiments.html',
   'experiments.css',
   'experiments.mjs',
+  'search-report.mjs',
   'index.html',
   'studio.css',
   'studio.mjs',
@@ -29,8 +51,11 @@ const ui = [
   'art.mjs',
   'render.mjs',
   'finder.mjs',
+  'ladder.mjs',
 ];
 export function studio(dir = dataDir, release = deploy, creator = generate) {
+  const plans = dir === dataDir ? path.join(root, '.appgardn/demand') : path.join(dir, '.demand');
+  const researchDir = dir === dataDir ? undefined : path.join(dir, '.research');
   const previews = new Map();
   let busy = false;
   return createServer(async (req, res) => {
@@ -51,6 +76,44 @@ export function studio(dir = dataDir, release = deploy, creator = generate) {
       if (req.headers.host !== host) return send(403, { error: 'Open the local Studio URL.' });
       const route = new URL(req.url, 'http://' + host).pathname;
       if (req.method === 'GET') {
+        if (route === '/api/discover') {
+          const sites = await Promise.all(
+            (await list(dir))
+              .filter((s) => !s.error)
+              .map(async (site) => {
+                const { rev, opportunity, hypothesis } = await readPlan(site, plans);
+                return { slug: site.slug, name: site.name, rev, opportunity, hypothesis };
+              }),
+          );
+          const studies =
+            dir === dataDir
+              ? JSON.parse(await readFile(path.join(root, 'research/shortlists.json'), 'utf8'))
+              : [];
+          return send(200, { sites, studies, rows: scan(await records(researchDir)) });
+        }
+        if (route === '/api/ideas') {
+          const file =
+            dir === dataDir
+              ? path.join(root, '.appgardn/ideas/board.json')
+              : path.join(dir, '.ideas.json');
+          try {
+            return send(200, JSON.parse(await readFile(file, 'utf8')));
+          } catch (e) {
+            if (e.code === 'ENOENT') return send(200, { ideas: [] });
+            throw e;
+          }
+        }
+        if (route.startsWith('/api/demand/')) {
+          const s = await load(route.slice('/api/demand/'.length), dir);
+          return send(200, {
+            name: s.name,
+            finder: !!s.finder,
+            ladder: !!s.ladder,
+            pages: s.pages.length,
+            cta: !!(s.cta && s.link),
+            plan: await readPlan(s, plans),
+          });
+        }
         const draft = route.match(/^\/draft\/([a-z0-9-]+)\/([a-z0-9.-]*)$/);
         if (draft) {
           const s = await load(draft[1], dir);
@@ -64,11 +127,25 @@ export function studio(dir = dataDir, release = deploy, creator = generate) {
           return send(
             200,
             await Promise.all(
-              (await list(dir)).filter((s) => !s.error).map((s) => experiment(s, assets)),
+              (await list(dir))
+                .filter((s) => !s.error)
+                .map(async (s) => {
+                  const plan = await readPlan(s, plans);
+                  return {
+                    ...(await experiment(s, assets)),
+                    pilot: {
+                      sessions: plan.sessions.length,
+                      visits: plan.reports.at(-1)?.visits,
+                      decision: plan.decisions.at(-1)?.choice,
+                    },
+                  };
+                }),
             ),
           );
         if (route === '/api/sites') return send(200, await list(dir));
         const file = route === '/' ? 'index.html' : route.slice(1);
+        if (file === 'sites/scandinavian-fit/nordic.mjs' || file === 'studio/ladder.mjs')
+          return send(200, await readFile(path.join(root, file)), file);
         if (ui.includes(file)) return send(200, await readFile(path.join(root, 'studio', file)), file);
         const match = route.match(/^\/preview\/([a-f0-9-]+)\/([a-z0-9.-]*)$/);
         if (match) {
@@ -92,7 +169,79 @@ export function studio(dir = dataDir, release = deploy, creator = generate) {
         body += chunk;
         if (body.length > 4000000) throw Error('Draft exceeds the 4 MB editor limit.');
       }
-      const { site, previous, id, confirm, kind } = JSON.parse(body);
+      const payload = JSON.parse(body);
+      if (route === '/api/pilot-input') return send(200, pilotInput(payload.sources));
+      if (route === '/api/discover') {
+        if (busy) throw Error('Save in progress. Try again shortly.');
+        busy = true;
+        try {
+          const { slug, name, terms, gap, hypothesis, sources, rev } = payload;
+          const site = slug ? await load(slug, dir) : blank(name.trim());
+          validate(site);
+          const archive = await records(researchDir);
+          if (!slug) {
+            if (
+              !Array.isArray(terms) ||
+              !terms.length ||
+              terms.length > 60 ||
+              terms.some((t) => typeof t !== 'string' || t.length > 80 || !t.trim()) ||
+              !hypothesis.trim() ||
+              hypothesis.length > 1000 ||
+              !gap.trim() ||
+              gap.length > 1000
+            )
+              throw Error('Enter valid keywords and a test.');
+            if (sources?.length) pilotInput(sources);
+            if ((await readPlan(site, plans)).rev)
+              throw Error('This experiment already has research. Choose a new name.');
+            await save(site, undefined, dir);
+          }
+          const plan = await saveExperiment(site, plans, archive, {
+            terms,
+            gap,
+            hypothesis,
+            sources,
+            rev,
+          });
+          return send(200, { slug: site.slug, rev: plan.rev });
+        } finally {
+          busy = false;
+        }
+      }
+      if (route === '/api/research') {
+        if (busy) throw Error('Save in progress. Try again shortly.');
+        busy = true;
+        try {
+          const site = await load(payload.slug, dir);
+          const previous = await readPlan(site, plans);
+          if (payload.rev !== previous.rev)
+            throw Error('Another tab changed this test. Reload before continuing.');
+          const result = await collect(
+            previous,
+            payload,
+            dir === dataDir ? undefined : path.join(dir, '.research'),
+            dir === dataDir
+              ? undefined
+              : async () => {
+                  throw Error('Paid calls disabled in tests.');
+                },
+          );
+          if (result.plan) await persist(site, plans, result.plan);
+          return send(200, result);
+        } finally {
+          busy = false;
+        }
+      }
+      if (route === '/api/demand') {
+        if (busy) throw Error('Save in progress. Try again shortly.');
+        busy = true;
+        try {
+          return send(200, await changePlan(await load(payload.slug, dir), plans, payload));
+        } finally {
+          busy = false;
+        }
+      }
+      const { site, previous, id, confirm, kind } = payload;
       if (route === '/api/zones') {
         validate({ ...site, target: 'workers', domain: '' });
         const { zones } = await domainInventory(site.account);
@@ -121,7 +270,7 @@ export function studio(dir = dataDir, release = deploy, creator = generate) {
         }
         if (route === '/api/save') {
           await save(site, previous, dir);
-          return send(200, { message: 'Saved to sites/' + site.slug + '.json' });
+          return send(200, { message: 'Saved to sites/' + path.relative(dir,sitePath(site.slug,dir)) });
         }
         if (['/api/build', '/api/check', '/api/publish'].includes(route)) {
           if (JSON.stringify(await load(site.slug, dir)) !== JSON.stringify(site))

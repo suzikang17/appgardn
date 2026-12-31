@@ -1,4 +1,6 @@
 import { palettes, address, validate } from './model.mjs';
+import { ladder, ladderMark } from './ladder.mjs';
+import { nordic, nordicArticle } from '../sites/scandinavian-fit/nordic.mjs';
 import { vinyl } from './finder.mjs';
 import { art } from './art.mjs';
 export const esc = (value) =>
@@ -32,7 +34,7 @@ function article(p, s, root) {
     .filter(Boolean)
     .map((b) => (b.startsWith('## ') ? `<h2>${esc(b.slice(3))}</h2>` : `<p>${esc(b)}</p>`))
     .join('')}
-  ${button(p.link, 'Visit resource')}${next !== p ? `<a class="next" href="${root}${next.slug}">Next &nbsp; / &nbsp; ${esc(next.title)} →</a>` : ''}</article>`;
+  ${s.ladder ? '<a class="cta" href="' + root + '#finder">Check your room →</a> ' : ''}${s.finder ? '<a class="cta" href="' + root + '#finder">Compare stands →</a> ' : ''}${button(p.link, s.ladder ? 'View source' : 'Visit resource')}${next !== p ? `<a class="next" href="${root}${next.slug}">Next &nbsp; / &nbsp; ${esc(next.title)} →</a>` : ''}</article>`;
 }
 export function render(
   s,
@@ -40,19 +42,29 @@ export function render(
 ) {
   const { url } = address(s);
   const canonical = url + (page?.slug ?? '');
-  const title = missing ? 'Page not found' : page ? page.title + ' — ' + s.name : s.name;
+  const title = missing
+    ? 'Page not found'
+    : page
+      ? page.title + ' — ' + s.name
+      : s.nordic
+        ? s.name + ' | Bodyweight training and equipment for home'
+        : s.finder
+          ? 'Record Player Stands with Vinyl Storage | ' + s.name
+          : s.ladder
+            ? s.name + ' | Compare stall bars for home'
+            : s.name;
   const description = page?.summary ?? s.description;
   const [tint, ink, paper, accent] = palettes[s.palette];
+  const isArticle = page && (!s.nordic || nordicArticle(page));
   const data = {
     '@context': 'https://schema.org',
-    '@type': page ? 'Article' : s.pages.length ? 'CollectionPage' : 'WebPage',
+    '@type': isArticle ? 'Article' : page ? 'WebPage' : s.pages.length ? 'CollectionPage' : 'WebPage',
     name: title,
     url: canonical,
     description,
     ...(page
       ? {
-          headline: page.title,
-          articleSection: page.category,
+          ...(isArticle ? { headline: page.title, articleSection: page.category } : {}),
           isPartOf: { '@type': 'WebSite', name: s.name, url },
         }
       : s.pages.length
@@ -75,19 +87,48 @@ export function render(
   ${
     missing
       ? ''
-      : `<link rel="canonical" href="${canonical}"><meta property="og:title" content="${esc(title)}"><meta property="og:type" content="${page ? 'article' : 'website'}"><meta property="og:url" content="${canonical}"><meta property="og:description" content="${esc(description)}"><meta property="og:site_name" content="${esc(s.name)}"><meta name="twitter:card" content="summary">
+      : `<link rel="canonical" href="${canonical}"><meta property="og:title" content="${esc(title)}"><meta property="og:type" content="${isArticle ? 'article' : 'website'}"><meta property="og:url" content="${canonical}"><meta property="og:description" content="${esc(description)}"><meta property="og:site_name" content="${esc(s.name)}"><meta name="twitter:card" content="summary">
   <script type="application/ld+json">${JSON.stringify(data).replaceAll('<', '\\u003c')}</script>`
   }
   <link rel="icon" href="${root}icon.svg"><link rel="stylesheet" href="${root}style.css">
+  ${s.ladder ? '<link rel="stylesheet" href="' + root + 'ladder.css">' + ((s.nordic ? page?.slug === 'swedish-ladders' : !page) && !missing ? '<script defer src="' + root + 'ladder.js"></script>' : '') : ''}
+  ${s.nordic ? `<link rel="stylesheet" href="${root}nordic.css"><meta property="og:image" content="${url}nordic.room.webp"><script defer src="${root}nordic.js"></script>` : ''}
   ${s.finder && !page && !missing ? '<link rel="stylesheet" href="' + root + 'fit.css"><script defer src="' + root + 'fit.js"></script>' : ''}
+  ${missing ? '' : '<script defer data-kind="' + (s.finder || s.ladder ? 'finder' : 'guide') + '" src="' + root + 'signals.js"></script>'}
   <style>:root{--tint:${tint};--ink:${ink};--paper:${paper};--accent:${accent}}</style></head>
-  <body><header><a class="brand" href="${root}">${mark}${esc(s.name)}</a>${s.pages.length ? `<a href="${root}#library">${esc(s.heading)} ↓</a>` : ''}</header>
-  <main>${missing ? `<article><h1>Page not found</h1><a href="${root}">Back to ${esc(s.name)}</a></article>` : page ? article(page, s, root) : `<section class="hero${s.motif === 'None' ? ' plain' : ''}"><div><h1>${esc(s.name)}</h1><p>${esc(s.description)}</p>${button(s.link, s.cta)}</div>${art(s.motif)}</section>${s.finder ? vinyl(s.finder, esc) : ''}${library(s, root)}`}</main>
+  ${
+    s.nordic
+      ? nordic(s, page, root, esc, preview, missing)
+      : `
+  <body><header><a class="brand" href="${root}">${s.ladder ? ladderMark : mark}${esc(s.name)}</a>${s.ladder ? `<nav aria-label="Main"><a href="${root}#shortlist">Equipment</a><a href="${root}#journal">Journal</a>${s.pages.length ? `<a href="${root}#library">${esc(s.heading)}</a>` : ''}</nav>` : s.pages.length ? `<a href="${root}#library">${esc(s.heading)} ↓</a>` : ''}</header>
+  <main>${missing ? `<article><h1>Page not found</h1><a href="${root}">Back to ${esc(s.name)}</a></article>` : page ? article(page, s, root) : s.ladder ? ladder(s, esc, button(s.link, s.cta), root) + library(s, root) : `<section class="hero${s.motif === 'None' ? ' plain' : ''}"><div><h1>${esc(s.name)}</h1><p>${esc(s.description)}</p>${button(s.link, s.cta)}</div>${art(s.motif)}</section>${s.finder ? vinyl(s.finder, esc) : ''}${library(s, root)}`}</main>
   <footer><span>${esc(s.name)}</span><a href="${root}">Home ↑</a></footer>
-  ${!missing && !page && s.pages.length ? `<script src="${root}explore.js" defer></script>` : ''}</body></html>`;
+  ${!missing && !page && s.pages.length ? `<script src="${root}explore.js" defer></script>` : ''}</body>`
+  }</html>`;
 }
 export function files(s, assets, previewRoot) {
   validate(s);
+  // Seller images are an optional, local-only asset pack. Keep the saved
+  // catalog intact so editing on a clean checkout never erases photo references.
+  if (s.ladder) {
+    const withoutPhotos = (catalog) => ({
+      ...catalog,
+      products: catalog.products.map(({ photo, ...product }) => product),
+    });
+    s = { ...s };
+    if (!Object.keys(assets).some((name) => /^ladder\..+\.webp$/.test(name)))
+      s.ladder = withoutPhotos(s.ladder);
+    if (s.nordic && !assets['nordic.rogue.webp'] && !assets['nordic.benchk.webp'])
+      s.nordic = withoutPhotos(s.nordic);
+    if (!s.nordic && !assets['ladder.webp']) {
+      if (!assets['nordic.room.webp']) throw Error('Missing room illustration.');
+      assets = { ...assets, 'ladder.webp': assets['nordic.room.webp'] };
+      s.ladder = { ...s.ladder, coverModel: undefined };
+    }
+  }
+  const photos = new Set(s.ladder?.products.map((p) => p.photo).filter(Boolean));
+  if (s.nordic) for (const p of s.nordic.products) if (p.photo) photos.add(p.photo);
+  for (const photo of photos) if (!assets[photo]) throw Error('Missing product image ' + photo);
   const { url } = address(s);
   const opts = { root: previewRoot, preview: !!previewRoot };
   return new Map([
@@ -106,11 +147,28 @@ export function files(s, assets, previewRoot) {
     ],
     [
       'icon.svg',
-      mark
+      (s.ladder ? ladderMark : mark)
         .replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')
-        .replace('currentColor', palettes[s.palette][0])
-        .replace('<path', `<rect width="24" height="24" rx="5" fill="${palettes[s.palette][1]}"/><path`),
+        .replace('currentColor', s.ladder ? '#fff' : palettes[s.palette][0])
+        .replace(
+          '<path',
+          `<rect width="24" height="24" rx="5" fill="${s.ladder ? '#1547cf' : palettes[s.palette][1]}"/><path`,
+        ),
     ],
-    ...Object.entries(assets).filter(([key]) => s.finder || !key.startsWith('fit.')),
+    ...Object.entries(assets).filter(
+      ([key]) =>
+        (!key.startsWith('nordic.') ||
+          (s.nordic &&
+            (!key.endsWith('.webp') ||
+              key === 'nordic.room.webp' ||
+              (previewRoot && photos.has(key))))) &&
+        (!s.nordic ||
+          !key.startsWith('ladder.') ||
+          !key.endsWith('.webp') ||
+          (previewRoot && photos.has(key))) &&
+        (s.finder || !key.startsWith('fit.')) &&
+        (s.ladder || !key.startsWith('ladder.')) &&
+        (!/^ladder\..+\.webp$/.test(key) || photos.has(key)),
+    ),
   ]);
 }

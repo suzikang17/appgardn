@@ -1,4 +1,5 @@
 import { readFile, mkdir, writeFile, readdir, rename, mkdtemp, rm } from 'node:fs/promises';
+import { lstatSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
@@ -10,17 +11,44 @@ import { recordLaunch } from './history.mjs';
 import { files } from '../../studio/render.mjs';
 export const root = fileURLToPath(new URL('../../', import.meta.url));
 export const dataDir = path.join(root, 'sites');
+const scandinavianDir = path.join(dataDir, 'scandinavian-fit');
+const studioDir = path.join(root, 'studio');
+const siteAssets = ['nordic.room.webp', 'nordic.css', 'nordic.js'];
 export const assets = Object.fromEntries(
   await Promise.all(
-    ['style.css', 'explore.js', 'fit.css', 'fit.js'].map(async (name) => [
+    [
+      'ladder.journal.pdf',
+      ...siteAssets,
+      ...(await readdir(studioDir))
+        .filter((file) => /^(?:ladder(?:\.[a-z0-9-]+)?|nordic\.(?:rogue|benchk))\.webp$/.test(file))
+        .sort(),
+      'style.css',
+      'explore.js',
+      'fit.css',
+      'fit.js',
+      'signals.js',
+      'ladder.js',
+      'ladder.css',
+    ].map(async (name) => [
       name,
-      await readFile(path.join(root, 'studio', name), 'utf8'),
+      await readFile(
+        path.join(siteAssets.includes(name) ? scandinavianDir : studioDir, name),
+        /\.(webp|pdf)$/.test(name) ? null : 'utf8',
+      ),
     ]),
   ),
 );
 export function sitePath(slug, dir = dataDir) {
   if (!validSlug(slug)) throw Error('Invalid site slug.');
-  return path.join(dir, slug + '.json');
+  const flat = path.join(dir, slug + '.json');
+  const folder = path.join(dir, slug);
+  const nested = path.join(folder, 'site.json');
+  if (!lstatSync(folder, { throwIfNoEntry: false })?.isDirectory()) return flat;
+  const entry = lstatSync(nested, { throwIfNoEntry: false });
+  if (!entry) return flat;
+  if (!entry.isFile()) throw Error('Expected a regular site.json file.');
+  if (lstatSync(flat, { throwIfNoEntry: false })) throw Error('Duplicate site definition for ' + slug);
+  return nested;
 }
 export async function load(slug, dir = dataDir) {
   const site = validate(JSON.parse(await readFile(sitePath(slug, dir), 'utf8')));
@@ -29,10 +57,18 @@ export async function load(slug, dir = dataDir) {
 }
 export async function list(dir = dataDir) {
   await mkdir(dir, { recursive: true });
-  const names = (await readdir(dir)).filter((x) => x.endsWith('.json')).sort();
+  const slugs = new Set();
+  for (const item of await readdir(dir, { withFileTypes: true })) {
+    if (item.isFile() && item.name.endsWith('.json')) slugs.add(item.name.slice(0, -5));
+    if (
+      item.isDirectory() &&
+      validSlug(item.name) &&
+      lstatSync(path.join(dir, item.name, 'site.json'), { throwIfNoEntry: false })
+    )
+      slugs.add(item.name);
+  }
   return Promise.all(
-    names.map(async (name) => {
-      const slug = name.slice(0, -5);
+    [...slugs].sort().map(async (slug) => {
       try {
         return await load(slug, dir);
       } catch (e) {
@@ -63,18 +99,31 @@ export async function save(s, previous, dir = dataDir) {
 }
 export function config(s) {
   const { worker, upstream } = address(s);
-  const redirect = s.target === 'domain' && s.redirectWorkers === true;
+  const legacy = s.target === 'domain' && s.redirectWorkers === true;
+  const www = s.target === 'domain' && s.redirectWww === true;
+  const redirect = legacy || www;
   return {
     name: worker,
     compatibility_date: '2026-12-01',
-    workers_dev: s.target !== 'domain' || redirect,
+    workers_dev: s.target !== 'domain' || legacy,
     ...(redirect
       ? {
           main: 'redirect.mjs',
-          vars: { LEGACY_HOST: new URL(upstream).hostname, PRIMARY_HOST: s.domain },
+          vars: {
+            ...(legacy ? { LEGACY_HOST: new URL(upstream).hostname } : {}),
+            ...(www ? { WWW_HOST: 'www.' + s.domain } : {}),
+            PRIMARY_HOST: s.domain,
+          },
         }
       : {}),
-    ...(s.target === 'domain' ? { routes: [{ pattern: s.domain, custom_domain: true }] } : {}),
+    ...(s.target === 'domain'
+      ? {
+          routes: [s.domain, ...(www ? ['www.' + s.domain] : [])].map((pattern) => ({
+            pattern,
+            custom_domain: true,
+          })),
+        }
+      : {}),
     assets: {
       ...(redirect ? { binding: 'ASSETS', run_worker_first: true } : {}),
       directory: './dist',

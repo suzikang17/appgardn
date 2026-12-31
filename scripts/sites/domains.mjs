@@ -32,18 +32,22 @@ export async function checkDomain(s, id, inventory = domainInventory, lookup = p
     throw Error('Add this domain to the selected Cloudflare account and activate its nameservers first.');
   if (zone.status !== 'active')
     throw Error('The zone ' + zone.name + ' is ' + zone.status + '. Wait for activation.');
-  const taken = domains.find((d) => d.hostname === s.domain);
-  if (taken && taken.service !== worker)
+  const hosts = s.redirectWww ? [s.domain, 'www.' + s.domain] : [s.domain];
+  if (s.redirectWww && zone.name !== s.domain) throw Error('Choose the root zone for a www redirect.');
+  if (domains.some((d) => hosts.includes(d.hostname) && d.service !== worker))
     throw Error('This hostname is already assigned to another Worker. Choose a different hostname.');
-  if (domains.some((d) => d.service === worker && d.hostname !== s.domain))
+  if (domains.some((d) => d.service === worker && !hosts.includes(d.hostname)))
     throw Error(
       'This Worker already has a different custom domain. Review that binding in Cloudflare before changing it.',
     );
-  if (taken) return 'Connected to ' + worker + '. Check HTTPS after deploying.';
-  if (await lookup(s.domain))
-    throw Error(
-      'This hostname already resolves in public DNS. Choose an unused hostname to avoid interrupting an existing site.',
-    );
+  const unbound = hosts.filter((host) => !domains.some((d) => d.hostname === host));
+  if (!unbound.length) return 'Connected to ' + worker + '. Check HTTPS after deploying.';
+  for (const host of unbound)
+    if (await lookup(host))
+      throw Error(
+        host +
+          ' already resolves in public DNS. Choose an unused hostname to avoid interrupting an existing site.',
+      );
   return (
     'Active zone · ' +
     zone.name +
@@ -55,7 +59,7 @@ export async function checkDomain(s, id, inventory = domainInventory, lookup = p
 export const redirectModule = `export default {
   async fetch(request,env){
     const url=new URL(request.url);
-    if(url.hostname===env.LEGACY_HOST){
+    if(url.hostname===env.LEGACY_HOST || url.hostname===env.WWW_HOST){
       url.hostname=env.PRIMARY_HOST;
       url.protocol='https:';
       url.port='';

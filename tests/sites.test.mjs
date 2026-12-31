@@ -76,12 +76,27 @@ import { generate } from '../scripts/sites/generate.mjs';
 test('finder preset generates its own portable site and rejects source content', async () => {
   const s = await generate(blank('Vinyl console finder'), 'vinyl');
   await assert.rejects(generate(sample, 'vinyl'));
+  assert.equal(new Set(s.finder.products.map((p) => p.url)).size, 30);
+  const bad = structuredClone(s);
+  bad.finder.products[0].topWidth = 999;
+  assert.throws(() => files(bad, assets), /usable dimensions/);
+  const larger = structuredClone(s);
+  larger.finder.products = Array.from({ length: 150 }, (_, i) => ({
+    ...s.finder.products[i % 30],
+    name: 'Test ' + i,
+  }));
+  assert.equal(
+    files(larger, assets)
+      .get('index.html')
+      .match(/class="product"/g).length,
+    150,
+  );
   for (const slug of ['vinyl-console-finder', 'renamed', 'standalone']) {
     const site = { ...s, slug, target: slug === 'standalone' ? 'workers' : 'garden' };
     const page = files(site, assets).get('index.html');
     assert.ok(!page.includes('Marfa') && !page.includes('idea library'));
     assert.ok(page.includes(address(site).base + 'fit.js'));
-    assert.equal(s.finder.products.length, 6);
+    assert.equal(s.finder.products.length, 30);
   }
 });
 test('AI guide only receives the brief and cannot set the destination or leak HTML', async () => {

@@ -10,3 +10,7 @@ test-results/
 .namespace-smoke/
 
 .appgardn/
+
+# Optional seller photos for local catalog previews
+/studio/ladder*.webp
+/studio/nordic.*.webp

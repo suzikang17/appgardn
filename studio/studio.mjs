@@ -116,8 +116,14 @@ function slugFromTitle(selector, key, manual) {
     if (!manual) slug.value = slugify(e.target.value);
   };
 }
-function create(seed) {
-  const first = seed?.slug === 'vinyl-console-finder' ? 'vinyl' : seed ? 'guide' : 'blank';
+function create(seed, boardDate) {
+  const first = boardDate
+    ? 'blank'
+    : seed?.slug === 'vinyl-console-finder'
+      ? 'vinyl'
+      : seed
+        ? 'guide'
+        : 'blank';
   modal(
     seed ? 'Start a site from this idea' : 'New site',
     input('Site name', 'name', seed?.title ?? '', 'e.g. The Listening Room') +
@@ -125,7 +131,7 @@ function create(seed) {
       area('What will visitors find here?', 'description', seed?.summary ?? '', 3) +
       select('Start with', 'template', first, {
         guide: 'Generate a decision guide with AI',
-        vinyl: 'Vinyl finder · 6 consoles + setup guides',
+        vinyl: 'Vinyl finder · 30 stands + setup guides',
         blank: 'Blank landing page',
         style: 'Current design, empty pages',
         ...(!seed && site.slug !== 'niche-explorer' ? { copy: 'Duplicate all pages and tools' } : {}),
@@ -151,6 +157,8 @@ function create(seed) {
         Object.assign(next, {
           pages: structuredClone(site.pages),
           finder: structuredClone(site.finder),
+          ladder: structuredClone(site.ladder),
+          nordic: structuredClone(site.nordic),
           question: site.question,
         });
       if (sites.some((s) => s.slug === next.slug))
@@ -179,6 +187,30 @@ function create(seed) {
       $('#close').hidden = false;
       dialog.oncancel = null;
       switchTo(next);
+      if (boardDate && next.slug === seed.slug && next.name === seed.title && data.template === 'blank') {
+        try {
+          const plan = await post('demand', {
+            slug: next.slug,
+            rev: 0,
+            action: 'keywords',
+            data: { keywords: seed.keywords, source: 'DataForSEO · US English · ' + boardDate },
+          });
+          await post('demand', {
+            slug: next.slug,
+            rev: plan.rev,
+            action: 'plan',
+            data: {
+              hypothesis: seed.test,
+              sample: plan.sample,
+              engage: plan.engage,
+              convert: plan.convert,
+            },
+          });
+        } catch (e) {
+          toast('Draft saved. Check the demand plan. ' + e.message, true);
+          return;
+        }
+      }
       toast('Created ' + next.name);
     },
   );
@@ -188,7 +220,7 @@ function create(seed) {
       guide:
         'Sends only your site name and brief to the OpenAI API. Usage charges apply. Creates six draft articles with topic filters. Review before publishing. Custom apps and live product research require separate work.',
       vinyl:
-        'Includes a measurement tool, six products with manufacturer links and three guides. Runs locally without AI.',
+        'Includes a measurement tool, 30 stands, eight turntable presets and six guides. Runs locally without AI.',
       blank: 'Start with a title and description only.',
       style: 'Reuse the design. Write your own content.',
       copy: 'Copies all existing pages and tools, even when you change the name.',
@@ -315,12 +347,15 @@ function draw() {
   } else if (tab === 'pages') {
     form.innerHTML =
       `<div class="row"><h2>Pages (${site.pages.length})</h2><button id="add">＋ Add page</button></div>` +
-      (site.finder
-        ? '<button class="full" id="catalog">Edit console catalog</button><p class="hint">These measurements drive the finder. The pages below are separate setup guides.</p>'
-        : '') +
+      (site.ladder
+        ? '<button class="full" id="catalog">Edit ladder catalog</button><p class="hint">Use inches and USD. Leave unverified measurements null.</p>'
+        : site.finder
+          ? '<button class="full" id="catalog">Edit console catalog</button><p class="hint">These measurements drive the finder. The pages below are separate setup guides.</p>'
+          : '') +
+      (site.nordic ? '<button class="full" id="gear">Edit rings, parallettes and bars</button>' : '') +
       (site.question !== undefined ? input('Filter question', 'question', site.question) : '') +
       input('Section title', 'heading', site.heading) +
-      '<p class="hint">Each entry gets its own page. Categories become filters on the homepage.</p>' +
+      (site.nordic ? '<p class="hint">Keep the section and exercise URLs. Add articles here to include them in Guides.</p>' : '<p class="hint">Each entry gets its own page. Categories become filters on the homepage.</p>') +
       site.pages
         .map(
           (p, i) =>
@@ -341,6 +376,7 @@ function draw() {
         ? '<div class="domain-box"><button type="button" class="full" id="zones">Find my Cloudflare domains</button><div id="zoneList"></div>' +
           input('Public hostname', 'domain', site.domain, 'guide.example.com') +
           '<p class="hint">Enter the exact root domain or subdomain. DNS and HTTPS are set up only when you publish. <a target="_blank" rel="noopener" href="https://dash.cloudflare.com/">Manage Cloudflare zones ↗</a></p>' +
+          '<label class="redirect"><input name="redirectWww" type="checkbox" ' + (site.redirectWww ? 'checked' : '') + '> Redirect www to this root domain</label>' +
           '<label class="redirect"><input name="redirectWorkers" type="checkbox" ' +
           (site.redirectWorkers ? 'checked' : '') +
           '>Redirect the previous workers.dev URL</label><p class="hint">Preserves paths and queries with a 301 redirect. This runs a Worker on every request.</p>' +
@@ -451,18 +487,21 @@ form.onclick = (e) => {
   if (b.dataset.seed !== undefined) create(site.pages[Number(b.dataset.seed)]);
   if (b.dataset.index !== undefined) edit(Number(b.dataset.index));
   if (b.id === 'add') edit(-1);
-  if (b.id === 'catalog') {
+  if (b.id === 'catalog' || b.id === 'gear') {
+    const key = b.id === 'gear' ? 'nordic' : site.ladder ? 'ladder' : 'finder';
     modal(
-      'Console catalog',
+      key === 'nordic' ? 'Equipment catalog' : site.ladder ? 'Ladder catalog' : 'Console catalog',
       area(
-        'Product dimensions in inches, record capacities and source links',
+        key === 'nordic' ? 'Product groups, grips, dimensions, listed prices and sources' : site.ladder
+          ? 'Models, measurements, prices and source links'
+          : 'Product dimensions in inches, record capacities and source links',
         'products',
-        JSON.stringify(site.finder.products, null, 2),
+        JSON.stringify(site[key].products, null, 2),
         18,
       ),
       'Apply changes',
       ({ products }) => {
-        const next = { ...site, finder: { products: JSON.parse(products) } };
+        const next = { ...site, [key]: { ...site[key], products: JSON.parse(products) } };
         validate(next);
         site = next;
         draw();
@@ -500,7 +539,7 @@ $('#publish').onclick = () => {
     const { url, worker } = address(site);
     modal(
       'Publish this site?',
-      `<p>Upload ${site.pages.length + 1} pages to Cloudflare and create or update the Worker <b>${worker}</b>.</p><p class="output">${esc(url)}</p><p>${site.target === 'domain' ? 'This attaches the custom domain and configures DNS. ' + (site.redirectWorkers ? 'The workers.dev URL will redirect to this hostname.' : 'The workers.dev URL will be disabled.') : site.target === 'garden' ? 'You’ll need to register the upstream in your garden after upload.' : 'Use the Workers subdomain of your signed-in account.'}</p><p>Any existing deployment of this Worker will be replaced.</p>`,
+      `<p>Upload ${site.pages.length + 1} pages to Cloudflare and create or update the Worker <b>${worker}</b>.</p><p class="output">${esc(url)}</p><p>${site.target === 'domain' ? 'This attaches the custom domain and configures DNS. ' + (site.redirectWww ? 'The www address will redirect to the root domain. ' : '') + (site.redirectWorkers ? 'The workers.dev URL will redirect to this hostname.' : 'The workers.dev URL will be disabled.') : site.target === 'garden' ? 'You’ll need to register the upstream in your garden after upload.' : 'Use the Workers subdomain of your signed-in account.'}</p><p>Any existing deployment of this Worker will be replaced.</p>`,
       'Publish to Cloudflare',
       () => release('publish'),
     );
@@ -526,18 +565,24 @@ try {
   sites = records.filter((s) => !s.error);
   if (records.length !== sites.length)
     toast('Some site files need repair. Run npm run site -- list for details.', true);
+  const idea = new URLSearchParams(location.search).get('idea');
+  const existing = sites.find((s) => s.slug === idea);
+  const board = idea && !existing ? await (await fetch('/api/ideas')).json() : null;
+  const seed = board?.ideas.find((x) => x.slug === idea);
   if (!sites.length) {
     site = blank('New site');
-    create();
+    create(seed, seed && board.date);
     $('#close').hidden = true;
     dialog.oncancel = (e) => e.preventDefault();
   } else
     switchTo(
-      sites.find((s) => s.slug === new URLSearchParams(location.search).get('site')) ??
+      existing ??
+        sites.find((s) => s.slug === new URLSearchParams(location.search).get('site')) ??
         sites.find((s) => s.slug === localStorage.lastSite) ??
         sites.find((s) => s.slug === 'niche-explorer') ??
         sites[0],
     );
+  if (seed && sites.length) create(seed, board.date);
   if (new URLSearchParams(location.search).get('tab') === 'launch') {
     tab = 'launch';
     draw();

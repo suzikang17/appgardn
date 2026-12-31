@@ -1,3 +1,5 @@
+import { validateLadder } from './ladder.mjs';
+import { validateNordic } from '../sites/scandinavian-fit/nordic.mjs';
 import { validateFinder } from './finder.mjs';
 export const palettes = {
   Citrus: ['#e5ed99', '#192f29', '#faf9f3', '#fa895d'],
@@ -87,6 +89,12 @@ export function validate(s, release = false) {
     throw Error('Enter your own hostname, like guide.example.com.');
   if (s.redirectWorkers !== undefined && typeof s.redirectWorkers !== 'boolean')
     throw Error('Invalid redirect setting.');
+  if (
+    s.redirectWww !== undefined &&
+    (typeof s.redirectWww !== 'boolean' ||
+      (s.target === 'domain' && s.redirectWww && (s.domain.startsWith('www.') || s.domain.length > 249)))
+  )
+    throw Error('Use a root domain for the www redirect.');
   field(s.name, 'site name', 100, true);
   field(s.description, 'description', 500, release);
   field(s.heading, 'section title', 65, true);
@@ -106,6 +114,9 @@ export function validate(s, release = false) {
     field(p.body, 'page text', 50000);
     link(p.link);
   }
+  if (s.ladder && s.finder) throw Error('Use a single finder per site.');
+  if (s.ladder) validateLadder(s.ladder);
+  if (s.nordic !== undefined) validateNordic(s);
   if (s.finder) validateFinder(s.finder);
   if (s.question !== undefined) field(s.question, 'filter question', 180);
   return s;

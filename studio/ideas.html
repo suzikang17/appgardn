@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Niche ideas · Appgardn</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/ideas.css" />
+  </head>
+  <body>
+    <header>
+      <a id="home" href="/"
+        ><svg width="29" height="29" viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+          <path d="M14 28C2 28 0 17 1 10c11 0 14 5 13 18M16 23C14 9 20 3 31 3c1 12-5 20-15 20" /></svg
+        >appgardn</a
+      ><span>Private research</span><a id="discover" href="/discover.html">Find experiments</a> <a id="experiments" href="/experiments.html">Experiments ↗</a>
+    </header>
+    <main>
+      <div class="intro">
+        <div>
+          <small id="date">Local collection</small>
+          <h1>Niche ideas</h1>
+        </div>
+        <p>
+          Each idea has a small test and two related searches. Picks favor a clear user problem, a useful
+          tool and a result you can measure.
+        </p>
+      </div>
+      <nav aria-label="Filter ideas by origin"></nav>
+      <div class="filters">
+        <input
+          id="search"
+          type="search"
+          placeholder="Find an idea, project or keyword"
+          aria-label="Search ideas"
+        />
+        <select aria-label="Category" id="category">
+          <option value="">All categories</option>
+        </select>
+        <select id="sort" aria-label="Sort ideas">
+          <option value="picks">Picks first</option>
+          <option value="volume">Highest single volume</option>
+          <option value="name">A to Z</option>
+        </select>
+        <span role="status">Loading…</span>
+      </div>
+      <p class="note">
+        DataForSEO · Google Ads · US English monthly estimates. Related phrases can overlap. A dash means
+        no estimate. Search volume alone can’t show how many people want a tool or how hard it is to rank.
+      </p>
+      <section aria-label="Ideas"></section>
+    </main>
+    <script src="/ideas.js"></script>
+  </body>
+</html>

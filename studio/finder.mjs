@@ -6,16 +6,32 @@ const controls = [
   ['records', 'LPs to store', '150'],
 ];
 export function validateFinder(finder) {
-  if (!Array.isArray(finder?.products) || finder.products.length < 1 || finder.products.length > 100)
-    throw Error('Add 1 to 100 products.');
+  if (!Array.isArray(finder?.products) || finder.products.length < 1 || finder.products.length > 500)
+    throw Error('Add 1 to 500 products.');
+  if (finder.models !== undefined && !Array.isArray(finder.models)) throw Error('Invalid model catalog.');
+  for (const m of finder.models ?? [])
+    if (
+      !m.name ||
+      typeof m.name !== 'string' ||
+      ![m.width, m.depth].every((x) => Number.isFinite(x) && x > 0) ||
+      new URL(m.url).protocol !== 'https:'
+    )
+      throw Error('Invalid turntable details.');
   for (const p of finder.products) {
     for (const k of ['brand', 'name', 'note'])
       if (typeof p[k] !== 'string' || !p[k].trim() || p[k].length > 400)
         throw Error('Check product ' + k + '.');
     for (const key of ['width', 'height', 'depth', 'records', 'topWidth', 'topDepth']) {
+      if (key === 'records' && p[key] === null) continue;
       if (key.startsWith('top') && p[key] === undefined) continue;
       if (!Number.isFinite(p[key]) || p[key] <= 0) throw Error('Invalid product measurement.');
     }
+    if (
+      (p.topWidth === undefined) !== (p.topDepth === undefined) ||
+      p.topWidth > p.width ||
+      p.topDepth > p.depth
+    )
+      throw Error('Enter both usable dimensions within the outside dimensions.');
     for (const link of [p.url, ...(p.spec ? [p.spec] : [])]) {
       const u = new URL(link);
       if (u.protocol !== 'https:' || u.username || u.password)
@@ -33,7 +49,7 @@ function cabinet(p) {
     : p.style === 'cube'
       ? '#bb875b'
       : '#915531';
-  const cols = p.style === 'long' ? 3 : ['wide', 'drawers'].includes(p.style) ? 2 : 1;
+  const cols = p.style === 'long' ? 3 : ['wide', 'drawers', 'shelf'].includes(p.style) ? 2 : 1;
   const rows = p.style === 'cube' ? 1 : 2;
   const cw = (width - 6) / cols,
     rh = (h - 7) / rows;
@@ -55,7 +71,7 @@ function cabinet(p) {
           '" fill="#ae7047"/><rect width="10" height="2" x="' +
           (bw / 2 - 5) +
           '" y="4" fill="#381f13"/>';
-      else if (j === 0 && rows > 1)
+      else if (j === 0 && rows > 1 && p.style !== 'shelf')
         parts +=
           '<rect width="' +
           bw * 0.8 +
@@ -86,22 +102,25 @@ function cabinet(p) {
 }
 export function vinyl(finder, esc) {
   return `<section class="finder" id="finder"><div class="bar"><h2>Measure your setup</h2><button id="clear-fit">Reset</button></div>
-    <p>Inches unless marked. Include cables and the open lid in depth. Extra width covers both speakers and gaps. Leave a field blank to skip it.</p>
+    <div class="model-select"><label>Turntable model<select id="model"><option value="">Enter my own measurements</option>${(finder.models ?? []).map((m) => `<option data-w="${m.width}" data-d="${m.depth}" data-source="${esc(m.url)}">${esc(m.name)}</option>`).join('')}</select></label><a id="specs" hidden target="_blank" rel="noopener">Model specs ↗</a></div>
+    <p>Dimensions in inches. Model presets use the closed deck. Add room for cables and the open lid to depth. Extra width covers speakers and gaps.</p>
     <div class="measures">${controls.map(([id, label, example]) => `<label>${label}<input type="number" inputmode="decimal" min="0" step="${id === 'records' ? '1' : 'any'}" placeholder="e.g. ${example}" id="${id}"></label>`).join('')}</div>
-    <div class="bar"><h2 id="result" aria-live="polite">${finder.products.length} consoles</h2><select id="sort" aria-label="Sort consoles"><option value="width">Narrowest first</option><option value="records">Most storage first</option><option value="depth">Shallowest first</option></select></div>
+    <div class="bar"><h2 id="result" aria-live="polite">${finder.products.length} candidates</h2><select id="sort" aria-label="Sort consoles"><option value="width">Narrowest first</option><option value="records">Most storage first</option><option value="depth">Shallowest first</option></select></div>
+    <label class="verified"><input type="checkbox" id="verified"> Only show stands with published usable top dimensions <span id="known"></span></label>
     <p id="limits">Compare outside dimensions and approximate LP capacities. Where the usable surface is unknown, confirm the top with the maker. Drawings are illustrative.</p>
     <div class="products">${finder.products
       .map(
         (
           p,
-        ) => `<article class="product" data-w="${p.width}" data-d="${p.depth}" data-count="${p.records}" data-top="${p.topWidth ?? p.width}" data-deep="${p.topDepth ?? p.depth}">
+        ) => `<article class="product" data-verified="${p.topWidth && p.topDepth ? 'yes' : 'no'}" data-w="${p.width}" data-d="${p.depth}" data-count="${p.records ?? ''}" data-top="${p.topWidth ?? p.width}" data-deep="${p.topDepth ?? p.depth}">
       <div class="elevation">${cabinet(p)}</div>
       <div class="maker">${esc(p.brand)}</div><h3>${esc(p.name)}</h3>
       <b>${p.width}″ W × ${p.depth}″ D × ${p.height}″ H</b>
-      <div class="cap">~${p.records} LPs · ${p.topWidth && p.topDepth ? 'Shelf size listed' : 'Check usable top'}</div>
-      <p>${esc(p.note)}</p><div><a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">View at ${esc(p.brand)} ↗</a>${p.spec ? ` · <a target="_blank" rel="noopener noreferrer" href="${esc(p.spec)}">Specs ↗</a>` : ''}</div>
+      <div class="cap">${p.records === null ? 'LP capacity unknown' : '~' + p.records + ' LPs'} · ${p.topWidth && p.topDepth ? p.topWidth + '″ × ' + p.topDepth + '″ usable top' : 'Check usable top'}</div>
+      <p>${esc(p.note)}</p><div><a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">View listing ↗</a>${p.spec ? ` · <a target="_blank" rel="noopener noreferrer" href="${esc(p.spec)}">Specs ↗</a>` : ''}</div>
     </article>`,
       )
       .join('')}</div>
+    <details id="excluded" hidden><summary>Why were some stands excluded?</summary><ul></ul></details>
     <p id="none-fit" hidden>No matches in this catalog. Check the measurements or try separate speaker stands.</p></section>`;
 }

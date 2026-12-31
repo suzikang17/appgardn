@@ -1,0 +1,417 @@
+{
+  "name": "Swedish Ladder Finder",
+  "slug": "swedish-ladder-finder",
+  "description": "Explore 14 wall bars in beech, ash, pine and steel. Compare materials, accessories and prices, with owner notes on selected models.",
+  "namespace": "sk",
+  "target": "workers",
+  "account": "appgardn",
+  "domain": "",
+  "palette": "Fern",
+  "motif": "None",
+  "heading": "Guides",
+  "cta": "",
+  "link": "",
+  "pages": [
+    {
+      "slug": "swedish-ladder-for-adults",
+      "title": "What do you get for a more expensive Swedish ladder?",
+      "category": "Price & features",
+      "summary": "Compare wood, rung shape and included extras on three ladders from $180 to $1,350.",
+      "body": "## Start with the grip\n\nThe Synergee has round pine rungs. The BenchK 700 uses nine oval beech rungs. Beyond Balance offers round and oval options in poplar or beech. If you already have a favorite bar, note its shape and diameter before you compare finishes. We haven’t tested the grips.\n\n## Compare what the price includes\n\nAt our last check, the $179.95 Synergee included a pull-up bar and removable dip station. The $689 BenchK 700 is a frame with steel uprights and beech rungs. Wall fasteners are extra. The Beyond Balance freestanding ladder starts at $1,350 and includes a floor base. Each price buys a different setup.\n\n## Look beyond the photos\n\nA buyer comparing these three models could ask the seller for a close-up of the finish, a list of replaceable parts and the cost of a replacement rung. Check that any reviews describe the same configuration. For a first purchase, write down the exercises you already do and which accessories they use. Compare the total delivered cost of those pieces. The source below shows the Synergee bundle.",
+      "link": "https://synergeefitness.com/products/synergee-swedish-ladder"
+    },
+    {
+      "slug": "swedish-ladder-8-foot-ceiling",
+      "title": "Will a Swedish ladder fit an 8-foot ceiling?",
+      "category": "Room fit",
+      "summary": "An 8-foot room gives you 96 inches. A frame can be shorter than that and still miss the installation requirement.",
+      "body": "## Why a 94½-inch frame can be too tall\n\nPeak Pilates lists a 98½-inch installation minimum for the BenchK 700. In an 8-foot room the frame would leave 1½ inches, but the installation needs another 2½ inches beyond the ceiling.\n\n## A model with a published minimum under 96 inches\n\nBenchK specifies a 94½-inch minimum for the 221W. An 8-foot room clears that dimension by 1½ inches. The included PB2 pull-up bar spans about 45⅞ inches. A 40-inch wall therefore fails the width check even though it clears the 26⅜-inch frame.\n\nThe 78-inch Beam Store models and the 80-inch VitaBarre version have shorter frames. Their listings do not establish a minimum ceiling, so the finder flags them for verification.\n\n## Confirm working space\n\nA minimum installation height does not tell you how much space your head needs above a pull-up bar. Ask the seller about your exact configuration and movements. The source below lists the 700 installation minimum. The 221W entry links directly to the PB2 drawing.",
+      "link": "https://www.peakpilates.com/products/benchk-700"
+    },
+    {
+      "slug": "freestanding-vs-wall-mounted",
+      "title": "Freestanding or wall-mounted stall bars?",
+      "category": "Room fit",
+      "summary": "Two frames can measure 34 inches wide and occupy very different parts of the room. Start with the base.",
+      "body": "## Same frame width, different floor plan\n\nThe Beyond Balance wall-mounted and freestanding models both list a 90 × 34 inch frame. The freestanding version has a 52-inch-wide base extending 60 inches into the room. A 48-inch alcove is four inches too narrow for that base, even though the frame would fit.\n\n## Try the footprint first\n\nMark out a 52 × 60 inch rectangle with removable tape. Check where it lands relative to door swings, storage and walkways. This rectangle represents the equipment alone. Ask the supplier how much additional space the chosen setup needs.\n\n## Compare like with like\n\nThe wall-mounted version starts at $615 in our sample and the freestanding version at $1,350. The $735 difference compares starting configurations. Check the rung options, hardware, delivery and installation costs before comparing totals. The link below shows the freestanding base.",
+      "link": "https://beyond-balance.net/products/freestanding-custom"
+    },
+    {
+      "slug": "how-to-measure-stall-bars",
+      "title": "How much space do stall bars take up?",
+      "summary": "Measure the widest and deepest parts of the setup. A pull-up bar can change both dimensions.",
+      "category": "Room fit",
+      "link": "https://benchk.us/manuals/benchk-pb2.pdf#page=7",
+      "body": "## Look above the frame\n\nThe BenchK 221W frame is about 26⅜ inches wide. The PB2 bar included with it spans 1,164 mm, or roughly 45⅞ inches. Measure between the nearest obstructions at bar height as well as at the base.\n\n## Measure from the wall\n\nThe Beam Store lists its commercial rungs 8 inches from the wall, with the pull-up bar reaching 21 inches. In a room with just 18 inches of depth before an obstruction, the pull-up bar crosses that limit by 3 inches.\n\nA measurement from the upright can leave out the space behind it. For instance, VitaBarre lists its chin-up offsets from the front of the frame. Ask for the full distance from the finished wall.\n\n## Save a question for the seller\n\nEnter the room dimensions in the finder. Open Installation & sources on a model to copy a question that includes those measurements and the missing specifications. Check the current manual and the supporting wall before you buy."
+    }
+  ],
+  "ladder": {
+    "products": [
+      {
+        "name": "BenchK 700",
+        "price": 689.0,
+        "height": 94.5,
+        "width": 26.375,
+        "minimum": 98.5,
+        "mount": "Wall",
+        "note": "Frame only. The manual drawing shows 2,390 × 665 mm. The finder uses the slightly larger retail dimensions.",
+        "url": "https://www.peakpilates.com/products/benchk-700",
+        "checked": "2026-12-30",
+        "minimumCm": 250,
+        "depth": 5.91,
+        "depthCm": 15,
+        "installation": "Peak Pilates specifies a wall mount and rules out plasterboard. Its expansion-bolt installation calls for at least 12 cm of wall thickness.",
+        "hardware": "Frame assembly hardware included. Wall fixings are separate.",
+        "depthNote": "The frame drawing shows 150 mm from the wall to the front rail. Attachments add depth.",
+        "missing": "Confirm the wall construction, fastener choice and any extra headroom for accessories.",
+        "sources": [
+          {
+            "label": "700 manual · p. 5",
+            "url": "https://cdn.shopify.com/s/files/1/0601/4199/4093/files/BenchK-700-new-manual.pdf?v=1757970508#page=5"
+          },
+          {
+            "label": "Series specifications",
+            "url": "https://benchk.us/products/benchk-221w-wall-bar"
+          }
+        ],
+        "heightCm": 240,
+        "widthCm": 67,
+        "photo": "ladder.benchk-700.webp",
+        "materials": "Oval beech rungs · Steel frame"
+      },
+      {
+        "name": "Beyond Balance Freestanding",
+        "price": 1350.0,
+        "height": 90.0,
+        "width": 34.0,
+        "minimum": null,
+        "mount": "Freestanding",
+        "note": "The listed frame is 34 inches wide. Rung shapes and woods vary.",
+        "url": "https://beyond-balance.net/products/freestanding-custom",
+        "checked": "2026-12-30",
+        "baseWidth": 52,
+        "depth": 60,
+        "fromPrice": true,
+        "installation": "Freestanding version with floor supports. The base spans 52 inches across and 60 inches front to back.",
+        "hardware": "The round-rung assembly guide lists braces, brackets and base fasteners.",
+        "depthNote": "The floor footprint covers the supports only. Leave additional room for movement.",
+        "missing": "Minimum ceiling for assembly and use, plus space around the base.",
+        "sources": [
+          {
+            "label": "Round-rung manual",
+            "url": "https://cdn.shopify.com/s/files/1/0181/6625/1598/files/7002_Freestanding_Stall_Bars__Round_Rung_0f4048bb-cfe1-484a-96eb-c5d0b6f2a6c7.pdf?v=1789050478"
+          },
+          {
+            "label": "All variants",
+            "url": "https://beyond-balance.net/pages/assembly-instructions"
+          }
+        ],
+        "photo": "ladder.beyond-free.webp",
+        "materials": "Poplar or beech · Round or oval rungs"
+      },
+      {
+        "name": "Synergee Swedish Ladder",
+        "price": 179.95,
+        "height": 85.0,
+        "width": 32.0,
+        "minimum": null,
+        "mount": "Wall",
+        "note": "Includes an adjustable pull-up bar and removable dip station. Confirm availability.",
+        "url": "https://synergeefitness.com/products/synergee-swedish-ladder",
+        "checked": "2026-12-30",
+        "installation": "The manual covers 16-inch and 24-inch stud spacing and a separate concrete wall option.",
+        "hardware": "The parts list includes wall brackets and concrete fasteners. Match the hardware to the wall type.",
+        "missing": "Minimum ceiling, outside bracket width and total depth from the wall with the dip station attached.",
+        "sources": [
+          {
+            "label": "Manual · steps 4–6",
+            "url": "https://synergeefitness.com/cdn/shop/files/SWEDISH_LADDER_-_Manual_V4.pdf?v=11233986312711466943#page=4"
+          },
+          {
+            "label": "Size drawing",
+            "url": "https://synergeefitness.com/cdn/shop/files/sw-ladder_20-_202026_20-_20amazon_20product_20image_203_20v3.jpg?v=1797016713&width=1080"
+          }
+        ],
+        "photo": "ladder.synergee.webp",
+        "minDepth": 19,
+        "depthNote": "The drawing marks 19 inches at the top bar. The removable dip handles may reach farther. Use this as a lower bound only.",
+        "materials": "Pine rungs · Black steel · Dip station"
+      },
+      {
+        "name": "Rogue Stall Bar 3.0",
+        "price": 1210.0,
+        "height": 90.0,
+        "width": 43.0,
+        "minimum": null,
+        "mount": "Wall",
+        "note": "Price is for the full wall unit. The lower-priced crossmember set requires a compatible rack.",
+        "url": "https://www.roguefitness.com/rogue-stall-bar-3-0",
+        "checked": "2026-12-30",
+        "installation": "Rogue specifies structural wood studs or a suitable concrete wall. It excludes drywall and metal studs. Additional support may be needed.",
+        "hardware": "The full unit includes four mounting brackets. Wall fixings are separate.",
+        "widthNote": "The 43-inch figure is the rung span. Uprights and mounting brackets may make the full assembly wider.",
+        "missing": "Overall outside width, projection and minimum ceiling for the full wall unit.",
+        "photo": "ladder.rogue.webp",
+        "feedback": {
+          "sample": 8,
+          "listed": 12,
+          "summary": "Wood, metal and rack configurations appear together. Three comments describe misaligned holes. Others praise the build and the range of exercises. One buyer flags the difference between rung span and outside width."
+        },
+        "materials": "Oak or metal rungs · Two mounts"
+      },
+      {
+        "name": "Beyond Balance Wall-Mounted",
+        "price": 615.0,
+        "height": 90.0,
+        "width": 34.0,
+        "minimum": null,
+        "mount": "Wall",
+        "note": "Standard bottom at the displayed starting price. Confirm rung shape and wood before ordering.",
+        "url": "https://beyond-balance.net/products/wall-mounted-custom",
+        "checked": "2026-12-30",
+        "fromPrice": true,
+        "depth": 9,
+        "installation": "Wall-mounted. The standard round-rung manual covers frame assembly and lists hardware for wood studs.",
+        "hardware": "Four stud mounting screws are listed for the standard round-rung version. Confirm your wall and rung variant.",
+        "depthNote": "The standard frame measures 9 inches deep at the top. The extended bottom and add-ons can project farther.",
+        "missing": "Ceiling requirement, fixing layout and depth for an extended bottom.",
+        "sources": [
+          {
+            "label": "Standard frame manual",
+            "url": "https://cdn.shopify.com/s/files/1/0181/6625/1598/files/Wall_Mounted_Round_Rung_Standard_Bottom.pdf?v=1763516472"
+          },
+          {
+            "label": "All variants",
+            "url": "https://beyond-balance.net/pages/assembly-instructions"
+          }
+        ],
+        "photo": "ladder.beyond-wall.webp",
+        "materials": "Poplar or beech · Round or oval rungs"
+      },
+      {
+        "name": "BenchK 221W",
+        "price": 1019.0,
+        "height": 90.5,
+        "width": 26.375,
+        "minimum": 94.5,
+        "mount": "Wall",
+        "note": "Includes the PB2 pull-up bar. The retail frame is 26⅜ inches wide, but the bar spans 1,164 mm. The frame drawing and seller round the height differently. Use the published 240 cm ceiling minimum.",
+        "url": "https://benchk.us/products/benchk-221w-wall-bar",
+        "checked": "2026-12-30",
+        "minimumCm": 240,
+        "attachmentWidth": 45.875,
+        "attachmentWidthCm": 116.4,
+        "minDepth": 20.25,
+        "installation": "BenchK lists a masonry kit for concrete or brick at least 4.7 inches thick, or a separate Series 2 holder for wood studs behind drywall. Plasterboard alone is excluded.",
+        "hardware": "Frame assembly hardware included. Choose separate wall fixings with BenchK.",
+        "depthNote": "The PB2 drawing gives a 515 mm component depth. The complete wall-to-grip projection still needs confirmation.",
+        "missing": "Finished wall-to-grip depth and clearance above the chosen pull-up position.",
+        "sources": [
+          {
+            "label": "PB2 dimensions · p. 7",
+            "url": "https://benchk.us/manuals/benchk-pb2.pdf#page=7"
+          },
+          {
+            "label": "Frame manual · p. 7",
+            "url": "https://benchk.us/manuals/benchk-200.pdf#page=7"
+          },
+          {
+            "label": "Manufacturer specs",
+            "url": "https://benchk.com/en-gb/produkt/benchk-221w-wall-bar/"
+          }
+        ],
+        "minDepthCm": 51.5,
+        "heightCm": 230,
+        "widthCm": 67,
+        "photo": "ladder.benchk-221w.webp",
+        "materials": "Oval beech rungs · White pull-up bar"
+      },
+      {
+        "name": "VitaBarre VSB 36",
+        "price": 579.95,
+        "height": 80.0,
+        "width": 36.0,
+        "minimum": null,
+        "mount": "Wall",
+        "note": "Both drawings show 36-inch frames and 30.5-inch rungs. The finder checks the 80-inch version. The 90-inch version needs its own ceiling check.",
+        "url": "https://vitabarre.com/vsb-series-36-wide-stall-bars-swedish-bars-with-chin-up-bar/",
+        "checked": "2026-12-30",
+        "altHeight": 90,
+        "fromPrice": true,
+        "installation": "VitaBarre recommends a backer board. The optional board listed for this frame is 47.5 inches wide.",
+        "hardware": "Assembly and mounting hardware included. Backer boards are separate accessories.",
+        "depthNote": "Chin-up bar settings project 4, 6 or 8 inches from the front of the uprights. Total depth from the wall is unlisted.",
+        "missing": "Minimum ceiling for your variant, wall-to-bar projection and space for the board.",
+        "photo": "ladder.vitabarre.webp",
+        "sources": [
+          {
+            "label": "80″ drawing",
+            "url": "https://cdn11.bigcommerce.com/s-c53ep9jjoe/images/stencil/608x608/products/5155/2479/2276__03340.1696544161.1280.1280__66879.1702064468.jpg?c=1"
+          },
+          {
+            "label": "90″ drawing",
+            "url": "https://cdn11.bigcommerce.com/s-c53ep9jjoe/images/stencil/608x608/products/5155/2477/2278__42849.1696544163.1280.1280__13097.1702064468.jpg?c=1"
+          }
+        ],
+        "optionalWidth": 47.5,
+        "feedback": {
+          "sample": 3,
+          "listed": 3,
+          "summary": "Two reviewers praise the build. One reports a damaged end cap and a quick replacement. The comments do not distinguish the 80-inch and 90-inch frames."
+        },
+        "materials": "Ash rungs · Matte black steel"
+      },
+      {
+        "name": "GMWD SL01",
+        "price": 199.99,
+        "height": 86.04,
+        "width": 32.0,
+        "minimum": null,
+        "mount": "Wall",
+        "note": "The listing says 86 × 32 inches. Its drawing shows 86.04 × 31.49 inches. We screen against the larger figure on each axis.",
+        "url": "https://gmwdfitness.com/products/swedish-ladder-sl01",
+        "checked": "2026-12-30",
+        "installation": "The product page describes wall mounting but also contains conflicting copy. Treat the SL01 as wall-mounted until GMWD confirms the exact setup.",
+        "hardware": "No verified wall-specific fastener list.",
+        "missing": "Wall type, mounting kit, stud spacing, installed depth and minimum ceiling.",
+        "warning": "The seller gives conflicting mounting descriptions. Confirm the SL01 setup.",
+        "photo": "ladder.gmwd.webp",
+        "sources": [
+          {
+            "label": "Size drawing",
+            "url": "https://gmwdfitness.com/cdn/shop/files/gmwd-swedish-ladder-product-size.jpg?v=1787198041&width=1600"
+          }
+        ],
+        "minDepth": 15.91,
+        "depthNote": "The top assembly spans 15.91 inches in the drawing. The wall offset and dip handles add depth. Ask for the installed measurement.",
+        "feedback": {
+          "sample": 4,
+          "listed": 7,
+          "summary": "One reviewer noticed movement in the upper lever. Another found assembly easy. One mentions damaged packaging. The comments do not identify every accessory or bundle."
+        },
+        "materials": "Pine rungs · Steel frame · Dip handles"
+      },
+      {
+        "name": "MoveStrong Stall Bar System",
+        "price": null,
+        "height": 90.0,
+        "width": 46.0,
+        "minimum": null,
+        "mount": "Wall",
+        "note": "The 90-inch frame is shown. The extended pull-up option reaches 96 inches. The advertised starting price may be for an accessory.",
+        "url": "https://www.movestrongfit.com/shop/stall-bar-system",
+        "checked": "2026-12-30",
+        "installation": "MoveStrong lists wood studs, concrete or block. The pull-up bracket option needs 48 inches between brackets.",
+        "hardware": "Wall anchors are separate. Confirm which bracket set is included in your quote.",
+        "missing": "Minimum ceiling for your chosen top bar, total projection and outside bracket width.",
+        "photo": "ladder.movestrong.webp",
+        "materials": "All steel · 16 rungs"
+      },
+      {
+        "name": "VEVOR D10 · 9-level",
+        "price": null,
+        "height": 77.56,
+        "width": 31.5,
+        "minimum": null,
+        "mount": "Wall",
+        "note": "Item 010848043980. The listing showed out-of-stock options. Price and availability need confirmation.",
+        "url": "https://www.vevor.com/climbing-bars-c_14084/vevor-swedish-ladder-wall-gym-9-level-330lbs-swedish-ladder-suspension-trainer-p_010848043980",
+        "checked": "2026-12-30",
+        "installation": "Conflicting guidance. The retail page mentions drywall. A D10 manual hosted by Manuals+ prohibits drywall and specifies structural backing. Do not assume drywall is suitable. Ask VEVOR for the current manual for this exact item.",
+        "hardware": "The listing mentions tools and instructions. Verify wall-specific fasteners.",
+        "depthNote": "The 3.15-inch product dimension also matches the steel section. It does not establish the installed depth.",
+        "missing": "Current model-specific wall requirements, installed footprint and minimum ceiling.",
+        "sources": [
+          {
+            "label": "Model support",
+            "url": "https://www.vevor.com/pages/contact-us/PPGTZMHSYMS9DLTCN001V0?fromPagetype=vevor"
+          },
+          {
+            "label": "D10 manual copy · p. 3",
+            "url": "https://manuals.plus/m/ccdad4669034c94e91f01be658d2baffa1656c77db0bc29760cf89f9897cca96_optim.pdf#page=3"
+          }
+        ],
+        "warning": "Wall guidance conflicts. Check the D10 manual before selecting this model.",
+        "photo": "ladder.vevor.webp",
+        "materials": "Solid beech · Carbon steel"
+      },
+      {
+        "name": "The Beam Store 78 × 28",
+        "price": 649.99,
+        "height": 78.0,
+        "width": 28.0,
+        "minimum": null,
+        "mount": "Wall",
+        "note": "Commercial series with a top pull-up bar. The sale price excludes optional pads and bench.",
+        "url": "https://www.thebeamstore.com/collections/stall-bars-1/products/78-tall-x-28-wide-swedish-stall-bars-commercial-grade-free-shipping-sale",
+        "checked": "2026-12-30",
+        "priceSource": "https://www.thebeamstore.com/collections/stall-bars-1",
+        "depth": 21,
+        "installation": "Wall-mounted steel frame. The model listing gives bar offsets but no wall-specific fixing instructions.",
+        "hardware": "Confirm the anchors, mounting hardware and any backing requirements with The Beam Store.",
+        "depthNote": "The rungs sit 8 inches from the wall. The top pull-up bar extends 21 inches, which is the depth used here.",
+        "missing": "Minimum ceiling, headroom for pull-ups, stud layout and mounting kit.",
+        "photo": "ladder.beam-78-28.webp",
+        "materials": "9 hardwood rungs · Welded steel"
+      },
+      {
+        "name": "The Beam Store 94 × 28",
+        "price": 699.99,
+        "height": 94.0,
+        "width": 28.0,
+        "minimum": null,
+        "mount": "Wall",
+        "note": "Commercial series with a top pull-up bar. The sale price excludes optional pads and bench.",
+        "url": "https://www.thebeamstore.com/collections/stall-bars-1/products/94-tall-x-28-wide-swedish-stall-bars-commercial-grade-free-shipping-sale",
+        "checked": "2026-12-30",
+        "priceSource": "https://www.thebeamstore.com/collections/stall-bars-1",
+        "depth": 21,
+        "installation": "Wall-mounted steel frame. The model listing gives bar offsets but no wall-specific fixing instructions.",
+        "hardware": "Confirm the anchors, mounting hardware and any backing requirements with The Beam Store.",
+        "depthNote": "The rungs sit 8 inches from the wall. The top pull-up bar extends 21 inches, which is the depth used here.",
+        "missing": "Minimum ceiling, headroom for pull-ups, stud layout and mounting kit.",
+        "photo": "ladder.beam-94-28.webp",
+        "materials": "10 hardwood rungs · Welded steel"
+      },
+      {
+        "name": "The Beam Store 78 × 48",
+        "price": 815.99,
+        "height": 78.0,
+        "width": 48.0,
+        "minimum": null,
+        "mount": "Wall",
+        "note": "Commercial series with a top pull-up bar. The sale price excludes optional pads and bench.",
+        "url": "https://www.thebeamstore.com/collections/stall-bars-1/products/78-tall-x-48-wide-swedish-stall-bars-commercial-grade-free-shipping-sale",
+        "checked": "2026-12-30",
+        "priceSource": "https://www.thebeamstore.com/collections/stall-bars-1",
+        "depth": 21,
+        "installation": "Wall-mounted steel frame. The model listing gives bar offsets but no wall-specific fixing instructions.",
+        "hardware": "Confirm the anchors, mounting hardware and any backing requirements with The Beam Store.",
+        "depthNote": "The rungs sit 8 inches from the wall. The top pull-up bar extends 21 inches, which is the depth used here.",
+        "missing": "Minimum ceiling, headroom for pull-ups, stud layout and mounting kit.",
+        "photo": "ladder.beam-78-48.webp",
+        "materials": "9 hardwood rungs · Welded steel"
+      },
+      {
+        "name": "The Beam Store 94 × 48",
+        "price": 865.99,
+        "height": 94.0,
+        "width": 48.0,
+        "minimum": null,
+        "mount": "Wall",
+        "note": "Commercial series with a top pull-up bar. The sale price excludes optional pads and bench.",
+        "url": "https://www.thebeamstore.com/collections/stall-bars-1/products/94-tall-x-48-wide-swedish-stall-bars-commercial-grade-free-shipping-sale",
+        "checked": "2026-12-30",
+        "priceSource": "https://www.thebeamstore.com/collections/stall-bars-1",
+        "depth": 21,
+        "installation": "Wall-mounted steel frame. The model listing gives bar offsets but no wall-specific fixing instructions.",
+        "hardware": "Confirm the anchors, mounting hardware and any backing requirements with The Beam Store.",
+        "depthNote": "The rungs sit 8 inches from the wall. The top pull-up bar extends 21 inches, which is the depth used here.",
+        "missing": "Minimum ceiling, headroom for pull-ups, stud layout and mounting kit.",
+        "photo": "ladder.beam-94-48.webp",
+        "materials": "10 hardwood rungs · Welded steel"
+      }
+    ],
+    "coverModel": "GMWD SL01"
+  }
+}
