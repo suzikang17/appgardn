@@ -70,6 +70,10 @@ try {
       await click('#index a:first-child');
       await expect(page.locator('.ladder-item')).toHaveCount(14);
       await expect(page.locator('#measure')).toBeVisible();
+      await expect(page.locator('#measure')).toHaveJSProperty('open', false);
+      await click('header .find-link');
+      await expect(page.locator('#measure form')).toBeVisible();
+      await click('#measure > summary');
       await expect(page.locator('#view-mode')).toBeVisible();
       await expect(page.locator('#model-list')).toHaveClass('gallery');
       await click('[data-layout="specs"]');

@@ -124,7 +124,7 @@ export function files(s, assets, previewRoot) {
       s.ladder = { ...s.ladder, coverModel: undefined };
     }
   }
-  if (s.nordic) s = expandCatalog(s, assets);
+  if (s.nordic) s = expandCatalog(s, assets, !!previewRoot);
   const photos = new Set(s.ladder?.products.map((p) => p.photo).filter(Boolean));
   if (s.nordic) for (const p of s.nordic.products) if (p.photo) photos.add(p.photo);
   for (const photo of photos) if (!assets[photo]) throw Error('Missing product image ' + photo);
@@ -159,6 +159,7 @@ export function files(s, assets, previewRoot) {
             (!key.endsWith('.webp') ||
               /^nordic\.(room|bedroom|office|studio)\.webp$/.test(key) ||
               Object.values(s.approved).includes(key) ||
+              (previewRoot && Object.values(s.review).includes(key)) ||
               (previewRoot && photos.has(key))))) &&
         (!s.nordic ||
           !key.startsWith('ladder.') ||

@@ -29,7 +29,7 @@ export const assets = Object.fromEntries(
       'ladder.journal.pdf',
       ...siteAssets,
       ...(await readdir(studioDir))
-        .filter((file) => /^(?:ladder(?:\.[a-z0-9-]+)?|nordic\.(?:rogue|benchk))\.webp$/.test(file))
+        .filter((file) => /^(?:ladder(?:\.[a-z0-9-]+)?|nordic\.(?:rogue|benchk|review-item-[a-z0-9-]+))\.webp$/.test(file))
         .sort(),
       'style.css',
       'explore.js',

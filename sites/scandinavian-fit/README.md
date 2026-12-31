@@ -45,3 +45,7 @@ WHERE timestamp > NOW() - INTERVAL '30' DAY
 GROUP BY seller, product, page
 ORDER BY clicks DESC
 ```
+
+## Photo permissions
+
+See the [photo register](photos.md) for candidate sources, affiliate programs and a permission request. For a private Studio review, use a file such as `studio/nordic.review-item-benchk-700.webp`. These files are ignored by Git and excluded from production. Only add the corresponding publication asset under `sites/scandinavian-fit/` after recording commercial clearance. Replace expired assets or remove them to restore the drawing.

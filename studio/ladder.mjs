@@ -117,7 +117,7 @@ function row(p, i, esc, root, shop) {
     ? `<section class="feedback" tabindex="-1"><h4>Owner feedback</h4><div>${f.sample} of ${f.listed} reviews read · ${link(p.url, 'Seller listing')}</div><p>${esc(f.summary)}</p><small>Comments may cover different options. We haven’t verified purchases or tested these claims.</small></section>`
     : '';
   return `<div class="ladder-item" data-item="${i}">
-    <div class="model">${icon || (shop ? `<a class="object-link" href="${shop.page(p)}" aria-label="Details for ${esc(p.name)}">${shop.media(p)}</a>` : '')}<div><div class="mount">${p.mount === 'Wall' ? 'Wall-mounted' : 'Freestanding'}</div><h3>${shop ? `<a href="${shop.page(p)}">${esc(p.name)} →</a>` : esc(p.name)}</h3>${p.materials ? '<p class="materials">' + esc(p.materials) + '</p>' : ''}${f ? '<button class="read-feedback" type="button" hidden>Owner feedback ↓</button>' : ''}</div></div>
+    <div class="model">${icon || (shop ? `<a class="object-link" href="${shop.page(p)}" aria-label="Details for ${esc(p.name)}">${shop.media(p)}</a>` : '')}<div><div class="mount">${p.mount === 'Wall' ? 'Wall-mounted' : 'Freestanding'}</div><h3>${shop ? `<a href="${shop.page(p)}">${esc(p.name)}</a>` : esc(p.name)}</h3>${p.materials ? '<p class="materials">' + esc(p.materials) + '</p>' : ''}${f ? '<button class="read-feedback" type="button" hidden>Owner feedback ↓</button>' : ''}</div></div>
     <div class="spec"><span>Height</span><b>${dim(p.height, p.heightCm)}${p.altHeight ? ' / ' + dim(p.altHeight) : ''}</b></div>
     <div class="spec"><span>Width</span><b>${dim(wide, p.attachmentWidthCm || p.widthCm)}</b>${wide > p.width ? `<i>${p.baseWidth ? 'Base' : 'With bar'}</i>` : p.widthNote ? '<i>Rungs only</i>' : ''}</div>
     <div class="spec"><span>Depth</span><b>${p.depth ? dim(p.depth, p.depthCm) : p.minDepth ? '≥ ' + dim(p.minDepth, p.minDepthCm) : '—'}</b></div>
@@ -151,7 +151,7 @@ export function ladder(s, esc, cta, root, shop) {
     `
     }
     <dialog id="photo-viewer" aria-labelledby="photo-name"><form method="dialog"><button aria-label="Close photo" autofocus>Close ×</button></form><img alt=""><h3 id="photo-name"></h3><a rel="noreferrer" target="_blank">Seller image · View configuration ↗</a></dialog>
-    <details id="measure" hidden${shop ? ' open' : ''}><summary>${shop ? 'Will it fit?' : 'Check room dimensions'}</summary><form><div class="measure-head"><div class="heading-pair"><h2>Your space</h2><div class="units" role="group" aria-label="Measurement units"><button type="button" data-unit="in" aria-pressed="true">in</button><button type="button" data-unit="cm" aria-pressed="false">cm</button></div></div>
+    <details id="measure" hidden><summary>${shop ? 'Check your room dimensions' : 'Check room dimensions'}</summary><form><div class="measure-head"><div class="heading-pair"><h2>Your space</h2><div class="units" role="group" aria-label="Measurement units"><button type="button" data-unit="in" aria-pressed="true">in</button><button type="button" data-unit="cm" aria-pressed="false">cm</button></div></div>
     <div class="form-tools"><button type="button" id="example">Try an 8 ft room</button><button type="reset">Reset</button></div></div>
     <div class="dimensions">${field('ceiling', 'Ceiling height', '96')}${field('width', 'Clear width', '48')}${field('depth', 'Available depth', '24')}${field('budget', 'Max price', '800', 'USD')}
     <label>Mounting<select name="mount"><option value="">Any type</option><option value="Wall">Wall-mounted</option><option>Freestanding</option></select></label>

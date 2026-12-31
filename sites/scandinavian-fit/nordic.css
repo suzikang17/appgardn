@@ -78,7 +78,7 @@ h2.sub,
   letter-spacing: -0.05em;
 }
 .page-head {
-  padding: clamp(32px, 4.5vw, 70px) 0 36px;
+  padding: clamp(28px, 3vw, 46px) 0 32px;
   max-width: 1050px;
 }
 .page-head h1 {
@@ -98,14 +98,14 @@ h2.sub,
 .page-head p,
 #cards > p {
   max-width: 61ch;
-  font-size: clamp(17px, 1.5vw, 21px);
+  font-size: clamp(16px, 1.3vw, 19px);
   color: #444a4b;
   line-height: 1.48;
   letter-spacing: -0.012em;
 }
 .directory {
   margin: 36px 0 48px;
-  border-top: 1px solid var(--ink);
+  border-top: 1px solid var(--line);
 }
 .directory a {
   display: grid;
@@ -127,8 +127,9 @@ h2.sub,
 .tiles h2,
 .equipment h2,
 .study h2 {
-  font-size: clamp(23px, 2vw, 34px);
-  letter-spacing: -0.045em;
+  font-size: clamp(21px, 1.7vw, 27px);
+  font-weight: 500;
+  letter-spacing: -0.032em;
   line-height: 1.1;
 }
 .directory p,
@@ -148,7 +149,7 @@ h2.sub,
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 30px;
-  border-top: 1px solid;
+  border-top: 1px solid var(--line);
   padding: 28px 0;
 }
 .tiles section {
@@ -181,7 +182,7 @@ h2.sub,
 }
 .tiles dd {
   margin: 2px 0 0;
-  font-weight: 550;
+  font-weight: 500;
 }
 .tiles p {
   margin-bottom: 22px;
@@ -239,24 +240,17 @@ h2.sub,
   grid-template-columns: repeat(4, 1fr);
   gap: 20px;
 }
-.equipment a > div {
-  background: #f2f2ef;
-  display: grid;
-  place-items: center;
-  margin: 0 0 22px;
-  padding: 12% 6%;
-  color: #ad763c;
+.equipment .object {
+  margin-bottom: 14px;
 }
-.equipment a:hover > div {
-  background: #ecf1fc;
-  color: var(--accent);
+.equipment h2 {
+  margin: 0 0 4px;
 }
-.equipment a svg {
-  width: 78%;
-  max-width: 220px;
-}
-.equipment .black {
-  stroke: #222727;
+.models {
+  display: block;
+  margin: 4px 0 12px;
+  color: var(--mute);
+  font-size: 14px;
 }
 .equipment p {
   font-size: 15px;
@@ -364,7 +358,7 @@ h2.sub,
 #readout {
   font-size: clamp(20px, 2vw, 27px);
   line-height: 1.2;
-  font-weight: 550;
+  font-weight: 500;
   letter-spacing: -0.03em;
   max-width: 34ch;
 }
@@ -554,13 +548,6 @@ h2.sub,
   .equipment {
     gap: 25px 14px;
   }
-  .equipment a > div {
-    margin-bottom: 16px;
-  }
-  .equipment .kicker {
-    font-size: 10px;
-    letter-spacing: 0.01em;
-  }
   .equipment h2 {
     font-size: 21px;
     margin-top: 10px;
@@ -629,7 +616,7 @@ h2.sub,
   display: grid;
   grid-template-columns: 1.2fr 1fr;
   gap: 4%;
-  border-top: 1px solid;
+  border-top: 1px solid var(--line);
   padding: 28px 0;
   align-items: start;
 }
@@ -644,7 +631,7 @@ h2.sub,
 #kit output {
   display: block;
   font-size: clamp(24px, 3vw, 45px);
-  letter-spacing: -0.045em;
+  letter-spacing: -0.032em;
   font-weight: 600;
   line-height: 1.1;
   color: var(--accent);
@@ -752,7 +739,6 @@ header .brand svg {
 .find-link,
 .back,
 .section-title a,
-.feature div a,
 .fit-start > a {
   color: var(--accent);
   font-size: 15px;
@@ -762,22 +748,22 @@ header nav .find-link {
   font-size: inherit;
 }
 #home .room-cover {
-  grid-template-columns: 2fr 3.1fr;
+  grid-template-columns: 2fr 3.25fr;
   gap: 3%;
-  margin: 34px 0 38px;
+  margin: 36px 0 54px;
 }
 #home .intro {
   padding: 0 0 30px;
 }
 #home h1 {
-  font-size: clamp(42px, 5.62vw, 81px);
-  line-height: 1.015;
-  letter-spacing: -0.055em;
-  font-weight: 550;
+  font-size: clamp(42px, 5vw, 72px);
+  line-height: 1.05;
+  letter-spacing: -0.047em;
+  font-weight: 500;
   margin: 0 0 24px;
 }
 #home .intro p {
-  font-size: clamp(17px, 1.42vw, 21px);
+  font-size: clamp(16px, 1.34vw, 20px);
   line-height: 1.43;
   max-width: 36ch;
   color: #3e4241;
@@ -802,7 +788,8 @@ header nav .find-link {
   gap: 10px;
   align-items: baseline;
   margin-top: 9px;
-  font-size: 14px;
+  font-size: 13px;
+  color: var(--mute);
 }
 .hero-scene small {
   font-size: 13px;
@@ -816,20 +803,22 @@ header nav .find-link {
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  border-top: 1px solid #a9aeab;
+  border-top: 1px solid var(--line);
   margin: 60px 0 22px;
   padding-top: 20px;
 }
 
-#home .room-cover + .section-title {
+#index {
+  scroll-margin-top: 20px;
+}
+#index .section-title {
   margin-top: 0;
 }
 .section-title h2,
 .fit-start h2,
-.feature h2,
 .study > div > h2 {
-  font-size: clamp(26px, 2.35vw, 36px);
-  font-weight: 550;
+  font-size: clamp(24px, 2vw, 32px);
+  font-weight: 500;
   line-height: 1.12;
   letter-spacing: -0.04em;
   margin: 0;
@@ -841,28 +830,18 @@ header nav .find-link {
   border: 0;
   padding: 0;
 }
-#home .equipment p,
-#home .equipment .kicker {
+#home .equipment p {
   display: none;
-}
-#home .equipment a > div {
-  margin-bottom: 12px;
-  padding: 7%;
-}
-#home .equipment a svg {
-  width: 60%;
-  max-height: 132px;
 }
 #home .equipment h2,
 .selection strong,
 .spaces strong {
   font-size: clamp(17px, 1.48vw, 23px);
-  font-weight: 550;
+  font-weight: 500;
   letter-spacing: -0.03em;
   line-height: 1.2;
   margin: 0;
 }
-.feature,
 .single,
 .fit-start {
   display: grid;
@@ -871,33 +850,22 @@ header nav .find-link {
   gap: 6%;
   margin: 64px 0;
 }
-.feature img,
 .spaces img {
   display: block;
   width: 100%;
   aspect-ratio: 1.5;
   object-fit: cover;
 }
-.feature small,
 .study small,
 .single small {
   color: var(--mute);
   font-size: 13px;
 }
-.feature h2 {
-  margin: 16px 0;
-  font-size: clamp(32px, 3.6vw, 55px);
-}
-.feature p,
 .single p:not(.aside) {
   max-width: 39ch;
   line-height: 1.5;
   font-size: 18px;
   color: #414743;
-}
-.feature div a {
-  display: block;
-  padding: 6px 0;
 }
 .selection,
 .spaces {
@@ -909,9 +877,6 @@ header nav .find-link {
 .spaces {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin-bottom: 48px;
-}
-.spaces.pair {
-  grid-template-columns: 1fr 1fr;
 }
 .selection strong,
 .spaces strong {
@@ -937,7 +902,8 @@ header nav .find-link {
 .object {
   display: grid;
   place-items: center;
-  background: #f3f3f0;
+  background: #f6f6f4;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   aspect-ratio: 1.22;
   overflow: hidden;
   color: #ac7744;
@@ -955,10 +921,16 @@ header nav .find-link {
   height: 100%;
   object-fit: contain;
   min-height: 0;
+  padding: 6%;
   mix-blend-mode: multiply;
 }
+/* Normalize the light grey studio backdrops in the review thumbnails. */
+.object img[src*="nordic.review-item-gornation-"],
+.object img[src*="nordic.review-item-gmwd-"] {
+  filter: brightness(1.07);
+}
 a:hover > .object {
-  background: #ecf1fc;
+  background: #edf0f2;
 }
 .object-link {
   display: none;
@@ -990,7 +962,7 @@ a:hover > .object {
 .study section h2 a {
   font-size: 22px;
   color: var(--ink);
-  font-weight: 550;
+  font-weight: 500;
   display: block;
 }
 .study section h2 a:hover,
@@ -1007,9 +979,9 @@ a:hover > .object {
 }
 .single h1,
 .page-head h1 {
-  font-weight: 550;
-  font-size: clamp(36px, 4.1vw, 60px);
-  letter-spacing: -0.045em;
+  font-weight: 500;
+  font-size: clamp(34px, 3.5vw, 52px);
+  letter-spacing: -0.032em;
   line-height: 1.05;
   margin: 18px 0;
 }
@@ -1031,6 +1003,9 @@ a:hover > .object {
 .single .object {
   aspect-ratio: 1;
 }
+.single .links {
+  margin: 22px 0 12px;
+}
 .single .away,
 .fit-start button {
   background: #1548c9;
@@ -1045,8 +1020,8 @@ a:hover > .object {
   background: #113997;
 }
 .fit-start {
-  background: #f0f2f3;
-  padding: clamp(22px, 3vw, 48px);
+  border-top: 1px solid var(--line);
+  padding-top: 28px;
   grid-template-columns: 1fr 1.3fr;
   gap: 14px 5%;
 }
@@ -1143,9 +1118,7 @@ footer {
   }
   #home .room-cover,
   .single,
-  .feature,
-  .spaces,
-  .spaces.pair {
+  .spaces {
     grid-template-columns: 1fr;
     gap: 22px;
     margin: 32px 0;
@@ -1187,9 +1160,7 @@ footer {
   .section-title h2 {
     font-size: 24px;
   }
-  .feature p {
-    font-size: 16px;
-  }
+
   .selection {
     gap: 24px 12px;
   }
@@ -1197,6 +1168,7 @@ footer {
     font-size: 13px;
   }
   .fit-start {
+    padding-top: 20px;
     margin: 38px 0;
   }
   .fit-start form {
@@ -1242,6 +1214,7 @@ footer {
 #finder .gallery .listing {
   font-size: 14px;
 }
+.single small,
 .hero-scene small {
   font-family: inherit;
 }
@@ -1253,4 +1226,38 @@ footer {
     display: block;
     margin-top: 2px;
   }
+}
+
+#finder .gallery .model h3,
+#finder .gallery .cost,
+#finder h2 {
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+#finder .gallery .ladder-item {
+  border-bottom: none;
+}
+#finder .gallery .object {
+  aspect-ratio: 1;
+}
+#finder .gallery .listing {
+  color: var(--accent);
+  background: transparent;
+  border: none;
+  padding: 5px 0;
+  text-align: left;
+  font-weight: 500;
+}
+#finder .gallery .listing:hover {
+  text-decoration: underline;
+}
+.gear .object img {
+  margin: 0;
+  max-height: none;
+}
+.gear h2 {
+  margin-bottom: 5px;
+}
+.gear dl {
+  margin-top: 18px;
 }

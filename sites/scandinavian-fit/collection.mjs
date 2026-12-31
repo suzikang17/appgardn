@@ -16,6 +16,23 @@ const money = (p) =>
       ? (p.fromPrice ? 'From ' : '') + '$' + p.price.toLocaleString('en-US')
       : 'Check price';
 export const shop = (p) => new URL(p.url).hostname.replace(/^www\./, '');
+const retailers = {
+  'peakpilates.com': 'Peak Pilates',
+  'beyond-balance.net': 'Beyond Balance',
+  'synergeefitness.com': 'Synergee',
+  'roguefitness.com': 'Rogue',
+  'benchk.us': 'BenchK',
+  'vitabarre.com': 'VitaBarre',
+  'gmwdfitness.com': 'GMWD',
+  'movestrongfit.com': 'MoveStrong',
+  'vevor.com': 'VEVOR',
+  'thebeamstore.com': 'The Beam Store',
+  'repfitness.com': 'REP Fitness',
+  'americanbarbell.com': 'American Barbell',
+  'gornation.com': 'GORNATION',
+  'pullup-dip.com': 'Pullup & Dip',
+  'kraxl-board.com': 'Kraxlboard',
+};
 const rooms = [
   {
     slug: 'interiors',
@@ -56,7 +73,7 @@ const rooms = [
     action: 'Compare strap lengths',
   },
 ];
-export function expandCatalog(s, assets) {
+export function expandCatalog(s, assets, preview = false) {
   const pages = [...s.pages];
   const seen = new Set(pages.map((p) => p.slug));
   function add(page) {
@@ -66,12 +83,14 @@ export function expandCatalog(s, assets) {
   }
   for (const r of rooms.slice(1))
     add({ slug: r.slug, category: 'Spaces', title: r.title, summary: r.note, study: true });
-  const approved = {};
+  const approved = {}, review = {};
   for (const p of products(s)) {
     const slug = productId(p);
     if (slug === 'item-') throw Error('Use a unique product name with letters or numbers');
     const file = 'nordic.' + slug + '.webp';
     if (assets[file]) approved[slug] = file;
+    const sample = 'nordic.review-' + slug + '.webp';
+    if (preview && !assets[file] && assets[sample]) review[slug] = sample;
     add({
       slug,
       category: 'Equipment',
@@ -84,7 +103,7 @@ export function expandCatalog(s, assets) {
       product: true,
     });
   }
-  return { ...s, pages, approved };
+  return { ...s, pages, approved, review };
 }
 function elevation(p) {
   const w = Math.round(p.width * 1.45),
@@ -108,21 +127,22 @@ export function collection(s, root, esc, drawing, groups, preview) {
   const page = (p) => root + productId(p);
   const find = (name) => all.find((p) => p.name === name);
   const label = (p) => esc(p.materials || p.grip);
+  const imageFor = (p) => s.approved[productId(p)] || (preview && (s.review[productId(p)] || p.photo));
   const media = (p) => {
-    const file = s.approved[productId(p)] || (preview && p.photo);
+    const file = imageFor(p);
     return `<div class="object">${file ? `<img src="${root + file}" alt="${esc(p.name)}" loading="lazy">` : p.group ? drawing(groups.indexOf(p.group)) : elevation(p)}</div>`;
   };
   const seller = (p, cls = 'away') =>
-    `<a class="${cls}"  href="${esc(p.url)}" data-retailer="${productId(p)}" rel="noopener noreferrer" target="_blank">View at ${esc(shop(p))} ↗︎</a>`;
+    `<a class="${cls}" href="${esc(p.url)}" data-retailer="${productId(p)}" rel="noopener noreferrer" target="_blank">View at ${esc(retailers[shop(p)] || shop(p))}</a>`;
   const tile = (p) =>
-    `<a class="choice" href="${page(p)}">${media(p)}<strong>${esc(p.name)} →</strong><span>${label(p)}</span><span>${esc(money(p))}</span></a>`;
+    `<a class="choice" href="${page(p)}">${media(p)}<strong>${esc(p.name)}</strong><span>${label(p)}</span><span>${esc(money(p))}</span></a>`;
   const picks = (list) => `<div class="selection">${list.filter(Boolean).map(tile).join('')}</div>`;
-  const spaces = (slug, compact = false) =>
-    `<div class="spaces${compact ? ' pair' : ''}">${rooms
-      .filter((r) => r.slug !== slug && (!compact || r.image !== 'office'))
+  const spaces = (slug) =>
+    `<div class="spaces">${rooms
+      .filter((r) => r.slug !== slug)
       .map(
         (r) =>
-          `<a href="${root + r.slug}"><img src="${root}nordic.${r.image}.webp" loading="lazy" alt=""><strong>${r.title} →</strong><span>Illustration · ${r.pieces[0][0]}</span></a>`,
+          `<a href="${root + r.slug}"><img src="${root}nordic.${r.image}.webp" loading="lazy" alt=""><strong>${r.title}</strong><span>${r.pieces[0][0]} · Illustration</span></a>`,
       )
       .join('')}</div>`;
   function study(slug) {
@@ -166,7 +186,7 @@ export function collection(s, root, esc, drawing, groups, preview) {
           ['Mounting', p.mount],
         ];
     const other = all.filter((x) => x !== p && groupOf(x) === group).slice(0, 4);
-    return `<div class="single"><div>${media(p)}<small>${s.approved[slug] || (preview && p.photo) ? 'Seller image' : 'Schematic illustration · see seller for the exact configuration'}</small></div><div>
+    return `<div class="single"><div>${media(p)}<small>${imageFor(p) ? (s.review[slug] ? 'Seller photo · Private review only' : 'Seller image') : 'Schematic illustration · see seller for the exact configuration'}</small></div><div>
     <a class="back" href="${root + group}">← ${esc(s.pages.find((x) => x.slug === group).title)}</a>
     <h1>${esc(p.name)}</h1><p>${label(p)}</p><strong>${esc(money(p))}</strong>
     <dl>${specs.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
@@ -195,7 +215,11 @@ export function collection(s, root, esc, drawing, groups, preview) {
     media,
     page,
     seller,
-    selected: () =>
-      picks(['BenchK 700', 'Rogue Wood Rings', 'GORNATION Active', 'Pullup & Dip Wooden Bar'].map(find)),
+    cover: (i) => {
+      const group = groups[i];
+      const options = all.filter((p) => groupOf(p) === group);
+      const p = options.find((p) => s.approved[productId(p)]) || options.find(imageFor) || options[0];
+      return media(p);
+    },
   };
 }

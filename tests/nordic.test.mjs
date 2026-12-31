@@ -176,3 +176,21 @@ test('the production click counter accepts only known identifiers and respects o
   ]);
   assert.equal(config({ ...site, target: 'garden' }).analytics_engine_datasets, undefined);
 });
+
+test('review photos stay in drafts and approved photos take priority on every surface', () => {
+  const sample = 'nordic.review-item-benchk-700.webp';
+  const approved = 'nordic.item-benchk-700.webp';
+  const media = { ...assets, [sample]: assets['nordic.room.webp'] };
+  const draft = files(site, media, '/review/');
+  assert.ok(draft.has(sample));
+  const withApproval = files(site, { ...media, [approved]: media[sample] }, '/review/');
+  assert.ok(!withApproval.has(sample));
+  for (const path of ['index', 'equipment', 'swedish-ladders', 'item-benchk-700']) {
+    assert.ok(draft.get(path + '.html').includes('/review/' + sample), path);
+    assert.ok(withApproval.get(path + '.html').includes('/review/' + approved), path);
+  }
+  for (const [name, body] of files(site, media)) {
+    assert.ok(!name.includes('nordic.review-'));
+    if (typeof body === 'string') assert.ok(!body.includes(sample));
+  }
+});

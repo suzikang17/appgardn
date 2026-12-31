@@ -91,27 +91,18 @@ function home(s, root, esc, catalog, shop, related, get) {
   <div class="room-cover"><div class="intro">
   <h1>A home you <br>can move in<span>.</span></h1>
   <p>${esc(s.description)}</p>
-  <div class="quick"><a href="${root}equipment">Explore equipment →</a><a href="${root}interiors">Browse spaces →</a></div></div>
-  <a class="hero-scene" href="${root}interiors">${room(root)}<span>Living room illustration <small>Shop similar pieces →</small></span></a></div>
-  ${section('Equipment for home', 'equipment', 'See all equipment')}
-  <div id="index">${catalog()}</div>
-  <div class="feature"><a href="${root}space-office"><img src="${root}nordic.office.webp" alt="Illustration of a home office with low handles beside a desk" loading="lazy"></a>
-  <div><small>02 &nbsp; / &nbsp; Home office · Illustration</small><h2>Between calls</h2>
-  <p>Leave a little space beside your desk. A chair is enough for a few sit-to-stands, and low handles can tuck away until the next break.</p>
-  <a href="${root}space-office">Explore this space →</a><a href="${root}sit-to-stand">Start with a chair →</a></div></div>
-  ${section('Selected equipment', get('home-gym-budget') ? 'home-gym-budget' : 'equipment', get('home-gym-budget') ? 'Plan a budget' : 'Explore equipment')}${shop.selected()}
-  <p class="aside">Schematic illustrations. Prices reflect the listings at our last check.</p>
-  <section class="fit-start"><div><h2>Will it fit?</h2><p>Compare Swedish ladders against your ceiling height and clear wall width.</p></div>
+  <div class="quick"><a href="#index">Explore equipment ↓</a></div></div>
+  <a class="hero-scene" href="${root}interiors">${room(root)}<span>Living room · Illustration <small>Explore this space →</small></span></a></div>
+  <section id="index">${section('Equipment', 'equipment', 'View all')}${catalog()}</section>
+  ${section('Around the house', 'interiors', 'All spaces')}
+  ${shop.spaces('interiors')}
+  <section class="fit-start"><div><h2>Will a ladder fit?</h2><p>Measure your wall to narrow the selection.</p></div>
   <form hidden id="quick-fit" action="${root}swedish-ladders#measure">
   <label>Ceiling height (in)<input type="number" name="ceiling" min="0.01" step="any" inputmode="decimal" placeholder="96" required></label>
   <label>Clear width (in)<input type="number" name="width" min="0.01" step="any" inputmode="decimal" placeholder="48" required></label>
-  <button>Check fit →</button></form><a href="${root}swedish-ladders#measure">Use centimeters or add a budget →</a></section>
+  <button>Check fit →</button></form><a href="${root}swedish-ladders#measure">More filters and metric units →</a></section>
   ${section('The art of training at home', 'guides', 'All guides')}
   ${related(['movement-at-home', 'swedish-ladder-8-foot-ceiling', 'freestanding-vs-wall-mounted'].map(get).filter(Boolean))}
-  ${section('More spaces', 'interiors', 'Browse spaces')}
-  ${shop.spaces('interiors', true)}
-  ${section('Everyday movement', 'movement', 'Training')}
-  ${related(['calf-raise', 'journal'].map(get))}
   </section>`;
 }
 
@@ -211,19 +202,15 @@ export function nordic(s, page, root, esc, preview, missing) {
   const groupCount = (slug) =>
     slug === groups[0] ? s.ladder.products.length : s.nordic.products.filter((p) => p.group === slug).length;
   const catalog = () =>
-    `<div class="equipment">${groups.map((slug, i) => `<a href="${root}${slug}"><div>${drawing(i)}</div><span class="kicker">${n(i)} / ${groupCount(slug)} models</span><h2>${['Swedish ladders', 'Wooden rings', 'Parallettes', 'Pull-up bars'][i]} →</h2><p>${['A fixed place for a variety of grips. Explore timber frames, steel uprights and removable bars.', 'A pair you can pack. Compare grip diameter, strap length and how you adjust the height.', 'A change of grip for floor exercises. Decide how much handle length you’ll actually use.', 'A single point for pulling movements. Choose between a wall fixture and a ladder attachment.'][i]}</p></a>`).join('')}</div>`;
+    `<div class="equipment">${groups.map((slug, i) => `<a href="${root}${slug}">${shop.cover(i)}<h2>${['Swedish ladders', 'Wooden rings', 'Parallettes', 'Pull-up bars'][i]}</h2><span class="models">${groupCount(slug)} models</span><p>${['A fixed place for a variety of grips. Explore timber frames, steel uprights and removable bars.', 'A pair you can pack. Compare grip diameter, strap length and how you adjust the height.', 'A change of grip for floor exercises. Decide how much handle length you’ll actually use.', 'A single point for pulling movements. Choose between a wall fixture and a ladder attachment.'][i]}</p></a>`).join('')}</div>`;
   const comparison = () => {
     const products = s.nordic.products.filter((p) => p.group === item);
     const dimension = ['', 'Straps', 'L × W × H per bar', 'Mount / width'][groups.indexOf(item)];
     return `<section class="tiles gear">${products
       .map(
-        (
-          p,
-          i,
-        ) => `<section><a href="${shop.page(p)}">${shop.media(p)}<div class="kicker">${n(i)} / ${esc(p.price)}</div><h2>${esc(p.name)} →</h2></a><dl>
+        (p) => `<section><a href="${shop.page(p)}">${shop.media(p)}<h2>${esc(p.name)}</h2><span>${esc(p.price)}</span></a><dl>
  <div><dt>Grip</dt><dd>${esc(p.grip)}</dd></div><div><dt>${dimension}</dt><dd>${esc(p.size)}</dd></div></dl><p>${esc(p.detail)}</p>
- <div class="links">${shop.seller(p)}</div><small>Checked ${esc(p.checked)}</small>
- ${preview && p.photo ? `<details><summary>Seller photo</summary><img src="${root}${p.photo}" alt="${esc(p.name)} from the seller’s listing" loading="lazy"></details>` : ''}</section>`,
+ <div class="links">${shop.seller(p)}</div><small>Checked ${esc(p.checked)}</small></section>`,
       )
       .join('')}</section>
  <p class="aside">Based on manufacturer listings. We haven’t tested these products. Prices are snapshots in the currency shown. Verify options, shipping and availability with the seller.</p>${copy(page)}`;
