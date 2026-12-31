@@ -1,22 +1,22 @@
 import { ladder, ladderMark } from '../../studio/ladder.mjs';
 
-const menu = {
-  equipment: 'Equipment',
-  movement: 'Movement',
-  journal: 'Journal',
-  interiors: 'Interiors',
-  outdoors: 'Outdoors',
-  guides: 'Guides',
-};
+import { collection } from './collection.mjs';
+const menu = { equipment: 'Equipment', interiors: 'Spaces', guides: 'Guides', movement: 'Training' };
+const secondary = ['outdoors', 'journal'];
 const groups = ['swedish-ladders', 'wooden-gymnastic-rings', 'wooden-parallettes', 'pull-up-bars'];
 const moves = ['sit-to-stand', 'wall-press-up', 'calf-raise'];
 export const nordicArticle = (p) =>
-  !Object.hasOwn(menu, p.slug) && !groups.includes(p.slug) && p.slug !== 'home-gym-budget';
+  !secondary.includes(p.slug) &&
+  !p.product &&
+  !p.study &&
+  !Object.hasOwn(menu, p.slug) &&
+  !groups.includes(p.slug) &&
+  p.slug !== 'home-gym-budget';
 export function validateNordic(s) {
   const products = s.nordic?.products;
   if (!s.ladder || !Array.isArray(products) || products.length > 100)
     throw Error('Add a ladder catalog and up to 100 accessories.');
-  for (const slug of [...Object.keys(menu), ...groups, ...moves])
+  for (const slug of [...Object.keys(menu), ...secondary, ...groups, ...moves])
     if (!s.pages.some((p) => p.slug === slug)) throw Error('Keep the required page at ' + slug + '.');
   for (const slug of groups.slice(1))
     if (!products.some((p) => p?.group === slug))
@@ -55,7 +55,7 @@ function budget(s, esc, root) {
         })
         .join('');
       const title = ['Swedish ladder', 'Gymnastic rings', 'Parallettes', 'Pull-up bar'][i];
-      return `<div><label for="kit-${i}">${title}</label><a href="${root}${group}">Compare ↗</a><select id="kit-${i}"><option value="">Leave out</option>${choices}</select></div>`;
+      return `<div><label for="kit-${i}">${title}</label><a href="${root}${group}">Compare →</a><select id="kit-${i}"><option value="">Leave out</option>${choices}</select></div>`;
     })
     .join('');
   return `<section id="kit" hidden><div class="kit-inputs">${lines}</div><section>${label('Equipment only')}<h2>Estimated subtotal</h2><output aria-live="polite"></output><p>US dollars and euros stay separate. An item with an unknown price is excluded from the subtotal.</p><div class="links"><button type="button" id="print-kit">Print / Save PDF ↓</button><button type="button" id="clear-kit">Reset</button></div></section></section><noscript>Enable JavaScript to total your selections.</noscript>`;
@@ -63,7 +63,7 @@ function budget(s, esc, root) {
 const n = (i) => String(i + 1).padStart(2, '0');
 const label = (text) => `<div class="kicker"><span></span>${text}</div>`;
 const ext = (url, text) =>
-  `<a class="away" target="_blank" rel="noopener noreferrer" href="${url}">${text} ↗</a>`;
+  `<a class="away" target="_blank" rel="noopener noreferrer" href="${url}">${text} ↗︎</a>`;
 function textBody(p, esc) {
   return p.body
     .split(/\n\s*\n/)
@@ -84,35 +84,35 @@ const illustrations = [
 const drawing = (i) =>
   `<svg viewBox="0 0 190 155" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4">${illustrations[i]}</svg>`;
 
-function home(s, root, esc) {
-  const entries = [
-    [
-      'Equipment',
-      'Swedish ladders',
-      `Compare ${s.ladder.products.length} models by finish, grip, accessories and price.`,
-      'Browse the collection',
-      'swedish-ladders',
-    ],
-    [
-      'Movement',
-      'What does 3 × 8 mean?',
-      'Turn a line from a workout into plain English, one set at a time.',
-      'Try the workout reader',
-      'movement',
-    ],
-    [
-      'Journal',
-      'Four weeks of practice',
-      'Keep a record of the movements and equipment you come back to.',
-      'Get the free journal',
-      'journal',
-    ],
-  ];
-  return `<section id="home"><div class="room-cover"><div class="intro">${label('Bodyweight training at home')}
- <h1>Strength,<br>simplified<span>.</span></h1><p>${esc(s.description)}</p>
- <div class="quick"><a href="${root}equipment">Explore equipment <b>↗</b></a><a href="${root}movement">Start with the basics →</a></div></div>
- <div class="cover-image">${room(root)}<a href="${root}interiors">Room study 01 · Illustration ↗</a></div></div>
- <div id="index">${entries.map(([tag, title, detail, action, to], i) => `<a href="${root}${to}"><div class="kicker">${n(i)} &nbsp; / &nbsp; ${tag}</div><h2>${title}</h2><p>${detail}</p><span>${action} ↗</span></a>`).join('')}</div></section>`;
+function home(s, root, esc, catalog, shop, related, get) {
+  const section = (text, to, action) =>
+    `<div class="section-title"><h2>${text}</h2><a href="${root + to}">${action} →</a></div>`;
+  return `<section id="home">
+  <div class="room-cover"><div class="intro">
+  <h1>A home you <br>can move in<span>.</span></h1>
+  <p>${esc(s.description)}</p>
+  <div class="quick"><a href="${root}equipment">Explore equipment →</a><a href="${root}interiors">Browse spaces →</a></div></div>
+  <a class="hero-scene" href="${root}interiors">${room(root)}<span>Living room illustration <small>Shop similar pieces →</small></span></a></div>
+  ${section('Equipment for home', 'equipment', 'See all equipment')}
+  <div id="index">${catalog()}</div>
+  <div class="feature"><a href="${root}space-office"><img src="${root}nordic.office.webp" alt="Illustration of a home office with low handles beside a desk" loading="lazy"></a>
+  <div><small>02 &nbsp; / &nbsp; Home office · Illustration</small><h2>Between calls</h2>
+  <p>Leave a little space beside your desk. A chair is enough for a few sit-to-stands, and low handles can tuck away until the next break.</p>
+  <a href="${root}space-office">Explore this space →</a><a href="${root}sit-to-stand">Start with a chair →</a></div></div>
+  ${section('Selected equipment', get('home-gym-budget') ? 'home-gym-budget' : 'equipment', get('home-gym-budget') ? 'Plan a budget' : 'Explore equipment')}${shop.selected()}
+  <p class="aside">Schematic illustrations. Prices reflect the listings at our last check.</p>
+  <section class="fit-start"><div><h2>Will it fit?</h2><p>Compare Swedish ladders against your ceiling height and clear wall width.</p></div>
+  <form hidden id="quick-fit" action="${root}swedish-ladders#measure">
+  <label>Ceiling height (in)<input type="number" name="ceiling" min="0.01" step="any" inputmode="decimal" placeholder="96" required></label>
+  <label>Clear width (in)<input type="number" name="width" min="0.01" step="any" inputmode="decimal" placeholder="48" required></label>
+  <button>Check fit →</button></form><a href="${root}swedish-ladders#measure">Use centimeters or add a budget →</a></section>
+  ${section('The art of training at home', 'guides', 'All guides')}
+  ${related(['movement-at-home', 'swedish-ladder-8-foot-ceiling', 'freestanding-vs-wall-mounted'].map(get).filter(Boolean))}
+  ${section('More spaces', 'interiors', 'Browse spaces')}
+  ${shop.spaces('interiors', true)}
+  ${section('Everyday movement', 'movement', 'Training')}
+  ${related(['calf-raise', 'journal'].map(get))}
+  </section>`;
 }
 
 function reader(root) {
@@ -147,17 +147,6 @@ function journal(root, get, esc) {
    .join('')}</div></section>`;
 }
 
-function interiors(root) {
-  const pieces = [
-    ['Wall bars', 'A tall frame repeats the grain of the window trim.', 0],
-    ['Rings', 'A darker strap echoes the top bar and breaks up the pale wood.', 1],
-    ['Parallettes', 'Low handles can disappear under a bench after practice.', 2],
-  ];
-  return `<section class="study"><div class="study-image">${room(root)}${pieces.map(([name], i) => `<a href="#object-${i}" aria-label="Explore ${name}">${n(i)}</a>`).join('')}</div>
- <div>${pieces.map(([name, note, g], i) => `<section id="object-${i}"><h2>${n(i)} &nbsp; ${name}</h2><p>${note}</p><a href="${root}${groups[g]}">Compare ${name.toLowerCase()} →</a></section>`).join('')}</div></section>
- <p class="aside">AI-generated concept illustration. For appearance only. Always check approved attachments and installation instructions with the manufacturer.</p>`;
-}
-
 function outdoors() {
   const spots = [
     [
@@ -186,14 +175,20 @@ function outdoors() {
 export function nordic(s, page, root, esc, preview, missing) {
   const get = (slug) => s.pages.find((p) => p.slug === slug);
   const item = page?.slug;
-  const current =
-    groups.includes(item) || item === 'home-gym-budget'
+  const shop = collection(s, root, esc, drawing, groups, preview);
+  const current = page?.study
+    ? 'interiors'
+    : page?.product
       ? 'equipment'
-      : moves.includes(item)
+      : secondary.includes(item)
         ? 'movement'
-        : page && !Object.hasOwn(menu, item)
-          ? 'guides'
-          : item;
+        : groups.includes(item) || item === 'home-gym-budget'
+          ? 'equipment'
+          : moves.includes(item)
+            ? 'movement'
+            : page && !Object.hasOwn(menu, item)
+              ? 'guides'
+              : item;
   const link = (slug, title) => `<a href="${root}${slug}">${esc(title)}</a>`;
   const title = esc(s.name);
   const word = title.endsWith('.fit') ? title.slice(0, -4) + '<span>.fit</span>' : title;
@@ -204,29 +199,30 @@ export function nordic(s, page, root, esc, preview, missing) {
       ([key, t]) =>
         `<a href="${root}${key}"${current === key ? ' aria-current="' + (item === key ? 'page' : 'true') + '"' : ''}>${t}</a>`,
     )
-    .join('')}</nav></header>`;
+    .join('')}<a class="find-link" href="${root}swedish-ladders#measure">Find your fit →</a></nav></header>`;
   const related = (list) =>
-    `<div class="directory">${list.map((p, i) => `<a href="${root}${p.slug}"><span class="kicker">${n(i)} / ${esc(p.category)}</span><h2>${esc(p.title)}</h2><p>${esc(p.summary)}</p><b aria-hidden="true">↗</b></a>`).join('')}</div>`;
+    `<div class="directory">${list.map((p, i) => `<a href="${root}${p.slug}"><span class="kicker">${n(i)} / ${esc(p.category)}</span><h2>${esc(p.title)}</h2><p>${esc(p.summary)}</p><b aria-hidden="true">→</b></a>`).join('')}</div>`;
   const intro = (
     p,
   ) => `<div class="page-head">${label(groups.includes(p.slug) ? link('equipment', 'Equipment') + ' / ' + n(groups.indexOf(p.slug)) : esc(p.category))}
- <h1>${esc(p.title)}<span>.</span></h1><p>${esc(p.summary)}</p></div>`;
+ <h1>${esc(p.title)}${/[?!.]$/.test(p.title) ? '' : '<span>.</span>'}</h1><p>${esc(p.summary)}</p></div>`;
   const copy = (p, source = 'Source') =>
     `<div class="essay">${textBody(p, esc)}${p.link ? ext(esc(p.link), source) : ''}</div>`;
   const groupCount = (slug) =>
-    slug === groups[0]
-      ? s.ladder.products.length
-      : s.nordic.products.filter((p) => p.group === slug).length;
+    slug === groups[0] ? s.ladder.products.length : s.nordic.products.filter((p) => p.group === slug).length;
   const catalog = () =>
-    `<div class="equipment">${groups.map((slug, i) => `<a href="${root}${slug}"><div>${drawing(i)}</div><span class="kicker">${n(i)} / ${groupCount(slug)} models</span><h2>${['Swedish ladders', 'Wooden rings', 'Parallettes', 'Pull-up bars'][i]} ↗</h2><p>${['A fixed place for a variety of grips. Explore timber frames, steel uprights and removable bars.', 'A pair you can pack. Compare grip diameter, strap length and how you adjust the height.', 'A change of grip for floor exercises. Decide how much handle length you’ll actually use.', 'A single point for pulling movements. Choose between a wall fixture and a ladder attachment.'][i]}</p></a>`).join('')}</div>`;
+    `<div class="equipment">${groups.map((slug, i) => `<a href="${root}${slug}"><div>${drawing(i)}</div><span class="kicker">${n(i)} / ${groupCount(slug)} models</span><h2>${['Swedish ladders', 'Wooden rings', 'Parallettes', 'Pull-up bars'][i]} →</h2><p>${['A fixed place for a variety of grips. Explore timber frames, steel uprights and removable bars.', 'A pair you can pack. Compare grip diameter, strap length and how you adjust the height.', 'A change of grip for floor exercises. Decide how much handle length you’ll actually use.', 'A single point for pulling movements. Choose between a wall fixture and a ladder attachment.'][i]}</p></a>`).join('')}</div>`;
   const comparison = () => {
     const products = s.nordic.products.filter((p) => p.group === item);
     const dimension = ['', 'Straps', 'L × W × H per bar', 'Mount / width'][groups.indexOf(item)];
     return `<section class="tiles gear">${products
       .map(
-        (p, i) => `<section><div class="kicker">${n(i)} / ${esc(p.price)}</div><h2>${esc(p.name)}</h2><dl>
+        (
+          p,
+          i,
+        ) => `<section><a href="${shop.page(p)}">${shop.media(p)}<div class="kicker">${n(i)} / ${esc(p.price)}</div><h2>${esc(p.name)} →</h2></a><dl>
  <div><dt>Grip</dt><dd>${esc(p.grip)}</dd></div><div><dt>${dimension}</dt><dd>${esc(p.size)}</dd></div></dl><p>${esc(p.detail)}</p>
- <div class="links">${ext(esc(p.url), 'Listing & photos')}</div><small>Checked ${esc(p.checked)}</small>
+ <div class="links">${shop.seller(p)}</div><small>Checked ${esc(p.checked)}</small>
  ${preview && p.photo ? `<details><summary>Seller photo</summary><img src="${root}${p.photo}" alt="${esc(p.name)} from the seller’s listing" loading="lazy"></details>` : ''}</section>`,
       )
       .join('')}</section>
@@ -235,11 +231,13 @@ export function nordic(s, page, root, esc, preview, missing) {
   function main() {
     if (missing)
       return `<div class="page-head"><h1>Page not found<span>.</span></h1>${link('', 'Return home →')}</div>`;
-    if (!page) return home(s, root, esc) + related(['interiors', 'outdoors', 'guides'].map(get));
+    if (!page) return home(s, root, esc, catalog, shop, related, get);
+    if (page.product) return shop.detail(item);
+    if (page.study)
+      return intro(page) + shop.study(item) + '<h2 class="sub">More spaces</h2>' + shop.spaces(item);
     let body = '';
     if (item === 'equipment')
-      body =
-        catalog() + related([get('home-gym-budget'), get('interiors'), get('guides')].filter(Boolean));
+      body = catalog() + related([get('home-gym-budget'), get('interiors'), get('guides')].filter(Boolean));
     else if (item === 'home-gym-budget') body = budget(s, esc, root);
     else if (item === 'swedish-ladders') {
       // Only show the seller images inside the local preview. Strip the URLs from embedded JSON as well.
@@ -247,24 +245,44 @@ export function nordic(s, page, root, esc, preview, missing) {
         ? s
         : { ...s, ladder: { ...s.ladder, products: s.ladder.products.map(({ photo, ...p }) => p) } };
       body =
-        ladder(view, esc, '', root) +
+        ladder(view, esc, '', root, shop) +
         related(
-          s.pages.filter((p) => nordicArticle(p) && !moves.includes(p.slug) && p.category !== 'About'),
+          s.pages.filter(
+            (p) =>
+              nordicArticle(p) &&
+              !moves.includes(p.slug) &&
+              p.category !== 'About' &&
+              p.slug !== 'movement-at-home',
+          ),
         );
     } else if (groups.includes(item))
       body =
-        comparison() +
-        related([get('home-gym-budget'), get('equipment'), get('movement')].filter(Boolean));
+        comparison() + related([get('home-gym-budget'), get('equipment'), get('movement')].filter(Boolean));
     else if (item === 'movement')
       body =
+        related(['movement-at-home', ...moves].map(get).filter(Boolean)) +
+        '<h2 class="sub">How to read a workout</h2>' +
         reader(root) +
         copy(page, 'Further reading · Cleveland Clinic') +
-        '<h2 class="sub">Practice the basics</h2>' +
-        related(moves.map(get));
+        related(secondary.map(get));
     else if (item === 'journal') body = journal(root, get, esc) + related([get('movement')]);
-    else if (item === 'interiors') body = interiors(root) + copy(page) + related([get('equipment')]);
+    else if (item === 'interiors')
+      body =
+        shop.study(item) +
+        '<h2 class="sub">More spaces</h2>' +
+        shop.spaces(item) +
+        copy(page) +
+        related([get('equipment')]);
     else if (item === 'outdoors') body = outdoors() + related([get('movement'), get('journal')]);
-    else if (item === 'guides') body = related(s.pages.filter((p) => p !== page));
+    else if (item === 'guides')
+      body =
+        related(s.pages.filter((p) => nordicArticle(p) && !moves.includes(p.slug))) +
+        '<h2 class="sub">Plan your setup</h2>' +
+        related(['home-gym-budget', ...groups].map(get).filter(Boolean)) +
+        '<h2 class="sub">Training</h2>' +
+        related(['movement', ...moves, ...secondary].map(get));
+    else if (item === 'movement-at-home')
+      body = copy(page) + related(['calf-raise', 'sit-to-stand', 'wall-press-up', 'interiors'].map(get));
     else if (moves.includes(item))
       body =
         copy(page, 'Illustrated steps · NHS') +
@@ -279,5 +297,5 @@ export function nordic(s, page, root, esc, preview, missing) {
       body += copy(page);
     return intro(page) + body;
   }
-  return `<body>${header}<main>${main()}</main><footer><a class="brand word" href="${root}">${word}</a>${get('how-we-compare') ? link('how-we-compare', 'How we compare') : link('guides', s.heading)}${link('', 'Home ↑')}</footer></body>`;
+  return `<body data-page="${item || (missing ? '404' : 'home')}">${header}<main>${main()}</main><footer><a class="brand word" href="${root}">${word}</a>${get('how-we-compare') ? link('how-we-compare', 'How we compare') : link('guides', s.heading)}${link('journal', 'Journal')}${get('home-gym-budget') ? link('home-gym-budget', 'Budget planner') : ''}${link('', 'Home ↑')}</footer></body>`;
 }

@@ -6,6 +6,8 @@
     sort = $('#sort-ladders'),
     panel = $('#compare-panel'),
     excluded = $('#excluded');
+  const unverified = $('#unverified');
+  let showUnverified = false;
   const chosen = new Set();
   let current = [],
     showExcluded = false,
@@ -65,13 +67,7 @@
     if (q.width) {
       if (less('width', q.width, widest(p), p.attachmentWidthCm || p.widthCm))
         reasons.push(
-          (p.baseWidth
-            ? 'Base'
-            : p.attachmentWidth
-              ? 'Pull-up bar'
-              : p.widthNote
-                ? 'Rung span'
-                : 'Frame') +
+          (p.baseWidth ? 'Base' : p.attachmentWidth ? 'Pull-up bar' : p.widthNote ? 'Rung span' : 'Frame') +
             ' needs ' +
             measurement(widest(p), p.attachmentWidthCm || p.widthCm) +
             ' width',
@@ -179,9 +175,7 @@
     line(
       'Depth',
       items.map((p) =>
-        p.minDepth
-          ? 'At least ' + measurement(p.minDepth, p.minDepthCm)
-          : measurement(p.depth, p.depthCm),
+        p.minDepth ? 'At least ' + measurement(p.minDepth, p.minDepthCm) : measurement(p.depth, p.depthCm),
       ),
     );
     line(
@@ -229,10 +223,9 @@
     const room = inputs();
     const ordered = rows.map((row, i) => {
       const { rank, message } = current[i] || { rank: 0, message: '' };
-      const filtered =
-        (published.checked && !catalog[i].minimum) || (owners.checked && !catalog[i].feedback);
+      const filtered = (published.checked && !catalog[i].minimum) || (owners.checked && !catalog[i].feedback);
       if (!filtered) counts[rank]++;
-      row.hidden = filtered || (rank === 2 && !showExcluded);
+      row.hidden = filtered || (unverified && rank === 1 && !showUnverified) || (rank === 2 && !showExcluded);
       row.querySelector('textarea').value = question(catalog[i], room);
       row.querySelector('.ask [role=status]').textContent = '';
       row.dataset.rank = String(rank);
@@ -251,21 +244,30 @@
     $('#model-list').append(...ordered.map((x) => x.row));
     const total = counts.reduce((a, b) => a + b, 0);
     $('#found').textContent = active
-      ? counts[0] + counts[1] + ' of ' + total + ' candidates'
+      ? unverified
+        ? counts[0] + (counts[0] === 1 ? ' model meets' : ' models meet') + ' your checks'
+        : counts[0] + counts[1] + ' of ' + total + ' candidates'
       : owners.checked
         ? total + ' with feedback'
         : published.checked
           ? total + ' with a published minimum'
           : 'All ' + catalog.length + ' models';
     $('#room-summary').textContent = active
-      ? counts[0] +
-        ' meet the measurements checked · ' +
+      ? (unverified
+          ? 'Only the criteria entered were checked. '
+          : counts[0] + ' meet the measurements checked · ') +
         counts[1] +
         ' need verification · ' +
         counts[2] +
         ' ruled out. ' +
         (!counts[0] && !counts[1] ? 'Try a larger space or clear a filter.' : '')
       : 'Compare up to three models. Prices in USD.';
+    if (unverified) {
+      unverified.hidden = !counts[1];
+      unverified.textContent =
+        (showUnverified ? 'Hide' : 'Show') + ' models needing verification (' + counts[1] + ')';
+      unverified.setAttribute('aria-expanded', String(showUnverified));
+    }
     excluded.hidden = !counts[2];
     excluded.textContent = (showExcluded ? 'Hide' : 'Show') + ' ruled-out models (' + counts[2] + ')';
     excluded.setAttribute('aria-expanded', String(showExcluded));
@@ -283,6 +285,7 @@
       clear();
       return;
     }
+    showUnverified = false;
     current = catalog.map((p) => assess(p, q));
     layout('specs');
     showExcluded = false;
@@ -327,6 +330,11 @@
     form.elements.width.value = metric ? 121.92 : 48;
     form.requestSubmit();
   };
+  if (unverified)
+    unverified.onclick = () => {
+      showUnverified = !showUnverified;
+      draw();
+    };
   excluded.onclick = () => {
     showExcluded = !showExcluded;
     draw();
@@ -427,14 +435,23 @@
   }
   for (const button of document.querySelectorAll('[data-layout]'))
     button.onclick = () => layout(button.dataset.layout);
-  const hasPhotos = catalog.some((p) => p.photo);
+  const hasPhotos = !!unverified || catalog.some((p) => p.photo);
   layout(hasPhotos ? 'gallery' : 'specs');
   $('#view-mode').hidden = !hasPhotos;
   $('#measure').hidden = false;
   const showMeasure = () => {
     $('#measure').open = true;
   };
-  for (const a of document.querySelectorAll('a[href$="#measure"]'))
-    a.addEventListener('click', showMeasure);
+  for (const a of document.querySelectorAll('a[href$="#measure"]')) a.addEventListener('click', showMeasure);
   if (location.hash === '#measure') showMeasure();
+  if (unverified && location.hash.startsWith('#room=')) {
+    const values = location.hash.slice(6).split(',').map(Number);
+    if (values.length === 2 && values.every((x) => Number.isFinite(x) && x > 0)) {
+      showMeasure();
+      form.elements.ceiling.value = values[0];
+      form.elements.width.value = values[1];
+      history.replaceState(null, '', '#measure');
+      form.requestSubmit();
+    }
+  }
 })();

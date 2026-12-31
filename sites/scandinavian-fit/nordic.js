@@ -112,9 +112,7 @@
       for (const sheet of document.querySelectorAll('.sheet')) {
         sheet.hidden = sheet.dataset.move !== choice.value;
         if (sheet.hidden) continue;
-        sheet.querySelector('.count').textContent = valid
-          ? sets.value + ' × ' + reps.value
-          : 'Check numbers';
+        sheet.querySelector('.count').textContent = valid ? sets.value + ' × ' + reps.value : 'Check numbers';
         const list = sheet.querySelector('.check-set');
         list.replaceChildren();
         if (valid)
@@ -141,3 +139,61 @@
     if (e.target.closest('a[data-action="download"],.gear a.away,.ladder-item .listing')) engage();
   });
 })();
+
+// Keep room measurements out of server logs and referral URLs.
+const quickFit = document.querySelector('#quick-fit');
+if (quickFit) {
+  quickFit.hidden = false;
+  quickFit.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const url = new URL(quickFit.action);
+    url.hash = 'room=' + [quickFit.elements.ceiling.value, quickFit.elements.width.value].join(',');
+    location.assign(url);
+  });
+}
+
+// Events contain catalog identifiers only. Outbound clicks do not establish a sale.
+function trackCatalog(event) {
+  if (event.type === 'auxclick' && event.button !== 1) return;
+  const link = event.target.closest('a[href]');
+  if (!link) return;
+  const product = link.dataset.retailer;
+  const kind = product
+    ? 'retailer_click'
+    : link.matches('.study-image a')
+      ? 'room_hotspot'
+      : link.pathname.split('/').pop().startsWith('item-')
+        ? 'view_item'
+        : null;
+  if (!kind) return;
+  if (
+    product &&
+    event.isTrusted &&
+    location.hostname === 'scandinavian.fit' &&
+    !navigator.globalPrivacyControl &&
+    navigator.doNotTrack !== '1'
+  ) {
+    // Keep the merchant link independent of the collector.
+    const url = new URL('catalog-click', location.origin);
+    fetch(url, {
+      method: 'POST',
+      keepalive: true,
+      credentials: 'omit',
+      referrerPolicy: 'no-referrer',
+      body: product + '|' + document.body.dataset.page,
+    }).catch(() => {});
+  }
+  document.dispatchEvent(
+    new CustomEvent('scandinavian:catalog', {
+      detail: {
+        event: kind,
+        page: document.body.dataset.page,
+        product: product || (kind === 'view_item' ? link.pathname.split('/').pop() : null),
+        retailer: product ? link.hostname : null,
+        hotspot: kind === 'room_hotspot' ? link.hash : null,
+      },
+    }),
+  );
+}
+document.addEventListener('click', trackCatalog);
+document.addEventListener('auxclick', trackCatalog);

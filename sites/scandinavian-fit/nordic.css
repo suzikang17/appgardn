@@ -24,89 +24,6 @@ nav a[aria-current] {
   color: var(--accent);
   font-weight: 650;
 }
-#home .room-cover {
-  margin: 36px 0 42px;
-  grid-template-columns: 0.94fr 1.06fr;
-}
-#home h1 {
-  font-size: clamp(57px, 7.35vw, 110px);
-  line-height: 0.94;
-  letter-spacing: -0.048em;
-  margin: 30px 0 24px;
-  font-weight: 600;
-}
-#home .intro p {
-  max-width: 36ch;
-  line-height: 1.44;
-  color: #424744;
-}
-#home .room {
-  aspect-ratio: 1.39;
-  object-position: center 54%;
-}
-#home .quick {
-  gap: 24px;
-  display: flex;
-  flex-wrap: wrap;
-}
-#home .quick a {
-  border: 0;
-  padding: 0;
-  font-size: 14px;
-}
-#home .quick a:first-child {
-  color: white;
-  background: var(--accent);
-  padding: 15px 18px;
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
-#home .quick a:first-child:hover {
-  background: #0d368f;
-}
-#index {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  margin: 0 0 44px;
-  padding: 28px 0 12px;
-  border-top: 1px solid #1b2125;
-}
-#index a {
-  display: flex;
-  flex-direction: column;
-  padding: 0 8%;
-  border-left: 1px solid var(--line);
-}
-#index a:first-child {
-  padding-left: 0;
-  border: 0;
-}
-#index a:last-child {
-  padding-right: 0;
-}
-#index a:hover {
-  text-decoration: none;
-}
-#index h2 {
-  font-size: clamp(22px, 2.1vw, 34px);
-  letter-spacing: -0.046em;
-  margin: 15px 0 9px;
-}
-#index p {
-  font-size: 16px;
-  max-width: 36ch;
-  line-height: 1.45;
-  color: #505659;
-  margin: 0 0 16px;
-}
-#index a > span,
-.next-section {
-  font-size: 14px;
-  color: var(--accent);
-  font-weight: 550;
-  margin-top: auto;
-}
 footer {
   padding: 20px 0;
   gap: 15px;
@@ -117,17 +34,8 @@ footer > .brand {
   font-size: 17px;
 }
 @media (max-width: 1000px) {
-  #home .quick {
-    gap: 14px;
-  }
-  #home .quick a {
-    font-size: 13px;
-  }
   header nav {
     gap: 20px;
-  }
-  #index p {
-    font-size: 14px;
   }
 }
 @media (max-width: 780px) {
@@ -150,46 +58,6 @@ footer > .brand {
     justify-content: space-between;
     gap: 8px;
     font-size: 13px;
-  }
-  #home .room-cover {
-    grid-template-columns: 1fr;
-    gap: 22px;
-    margin: 0 0 24px;
-  }
-  #home h1 {
-    font-size: clamp(57px, 13vw, 84px);
-    margin: 16px 0;
-  }
-  #home .intro {
-    padding: 25px 0 0;
-  }
-  #home .intro p {
-    font-size: 16px;
-    max-width: 45ch;
-    margin: 0;
-  }
-  #home .quick {
-    margin-top: 20px;
-  }
-  #home .quick a:first-child {
-    padding: 12px;
-    gap: 8px;
-  }
-  #home .room {
-    height: auto;
-    min-height: 0;
-    aspect-ratio: 1.45;
-  }
-  #index {
-    grid-template-columns: 1fr;
-    padding: 0;
-    margin: 0;
-  }
-  #index a,
-  #index a:first-child {
-    border: 0;
-    border-bottom: 1px solid var(--line);
-    padding: 22px 0;
   }
 }
 
@@ -683,29 +551,6 @@ h2.sub,
   header .brand {
     font-size: 25px;
   }
-  #home .quick {
-    gap: 12px;
-  }
-  #home .quick a {
-    font-size: 13px;
-  }
-  #index h2 {
-    font-size: 26px;
-    margin: 10px 0;
-  }
-  #index p {
-    font-size: 16px;
-  }
-  #home .kicker {
-    font-size: 10px;
-  }
-  #home h1 {
-    font-size: clamp(46px, 14.2vw, 80px);
-  }
-  #home + .directory {
-    margin-top: 0;
-    border-top: 0;
-  }
   .equipment {
     gap: 25px 14px;
   }
@@ -888,5 +733,524 @@ h2.sub,
   body:has(#kit) header {
     height: auto;
     min-height: 0;
+  }
+}
+
+/* A quiet catalogue, with blue reserved for wayfinding. */
+body {
+  max-width: 1440px;
+  padding-inline: clamp(20px, 5vw, 76px);
+  --paper: #fdfdfb;
+}
+header .brand {
+  font-size: 24px;
+}
+header .brand svg {
+  width: 26px;
+  height: 26px;
+}
+.find-link,
+.back,
+.section-title a,
+.feature div a,
+.fit-start > a {
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 500;
+}
+header nav .find-link {
+  font-size: inherit;
+}
+#home .room-cover {
+  grid-template-columns: 2fr 3.1fr;
+  gap: 3%;
+  margin: 34px 0 38px;
+}
+#home .intro {
+  padding: 0 0 30px;
+}
+#home h1 {
+  font-size: clamp(42px, 5.62vw, 81px);
+  line-height: 1.015;
+  letter-spacing: -0.055em;
+  font-weight: 550;
+  margin: 0 0 24px;
+}
+#home .intro p {
+  font-size: clamp(17px, 1.42vw, 21px);
+  line-height: 1.43;
+  max-width: 36ch;
+  color: #3e4241;
+  margin: 0;
+}
+#home .quick {
+  display: flex;
+  gap: 10px 24px;
+  flex-wrap: wrap;
+  margin-top: 28px;
+}
+#home .quick a {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--accent);
+  padding: 3px 0;
+  border: none;
+}
+.hero-scene span {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: baseline;
+  margin-top: 9px;
+  font-size: 14px;
+}
+.hero-scene small {
+  font-size: 13px;
+  color: var(--accent);
+}
+#home .room {
+  aspect-ratio: 1.56;
+}
+.section-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid #a9aeab;
+  margin: 60px 0 22px;
+  padding-top: 20px;
+}
+
+#home .room-cover + .section-title {
+  margin-top: 0;
+}
+.section-title h2,
+.fit-start h2,
+.feature h2,
+.study > div > h2 {
+  font-size: clamp(26px, 2.35vw, 36px);
+  font-weight: 550;
+  line-height: 1.12;
+  letter-spacing: -0.04em;
+  margin: 0;
+}
+.section-title a {
+  flex: none;
+}
+#home .equipment {
+  border: 0;
+  padding: 0;
+}
+#home .equipment p,
+#home .equipment .kicker {
+  display: none;
+}
+#home .equipment a > div {
+  margin-bottom: 12px;
+  padding: 7%;
+}
+#home .equipment a svg {
+  width: 60%;
+  max-height: 132px;
+}
+#home .equipment h2,
+.selection strong,
+.spaces strong {
+  font-size: clamp(17px, 1.48vw, 23px);
+  font-weight: 550;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  margin: 0;
+}
+.feature,
+.single,
+.fit-start {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  align-items: center;
+  gap: 6%;
+  margin: 64px 0;
+}
+.feature img,
+.spaces img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.5;
+  object-fit: cover;
+}
+.feature small,
+.study small,
+.single small {
+  color: var(--mute);
+  font-size: 13px;
+}
+.feature h2 {
+  margin: 16px 0;
+  font-size: clamp(32px, 3.6vw, 55px);
+}
+.feature p,
+.single p:not(.aside) {
+  max-width: 39ch;
+  line-height: 1.5;
+  font-size: 18px;
+  color: #414743;
+}
+.feature div a {
+  display: block;
+  padding: 6px 0;
+}
+.selection,
+.spaces {
+  display: grid;
+  gap: 32px 20px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 25px;
+}
+.spaces {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 48px;
+}
+.spaces.pair {
+  grid-template-columns: 1fr 1fr;
+}
+.selection strong,
+.spaces strong {
+  display: block;
+  margin: 14px 0 6px;
+}
+.selection span,
+.spaces span {
+  display: block;
+  color: #515855;
+  font-size: 14px;
+  margin: 4px 0;
+}
+.selection span:last-child {
+  color: var(--ink);
+}
+.selection a:hover,
+.spaces a:hover,
+.hero-scene:hover,
+.gear section > a:hover {
+  text-decoration: none;
+}
+.object {
+  display: grid;
+  place-items: center;
+  background: #f3f3f0;
+  aspect-ratio: 1.22;
+  overflow: hidden;
+  color: #ac7744;
+}
+.object .black {
+  stroke: #272c30;
+}
+.object svg {
+  width: 78%;
+  height: 84%;
+}
+.object img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  min-height: 0;
+  mix-blend-mode: multiply;
+}
+a:hover > .object {
+  background: #ecf1fc;
+}
+.object-link {
+  display: none;
+}
+.gallery .object-link,
+.gear section > a {
+  display: block;
+  width: 100%;
+  margin-bottom: 16px;
+}
+#unverified {
+  background: none;
+  border: 1px solid #adb4b5;
+  font-size: 14px;
+  margin: 10px 0 22px;
+  padding: 10px 14px;
+  color: var(--accent);
+}
+#measure > summary {
+  font-size: 18px;
+  color: var(--accent);
+}
+#measure[open] > summary {
+  font-size: 14px;
+}
+.study > div > h2 {
+  margin-bottom: 18px;
+}
+.study section h2 a {
+  font-size: 22px;
+  color: var(--ink);
+  font-weight: 550;
+  display: block;
+}
+.study section h2 a:hover,
+.study section:target h2 a {
+  color: var(--accent);
+}
+.study section {
+  scroll-margin-top: 15px;
+}
+.single {
+  grid-template-columns: 1.1fr 1fr;
+  align-items: start;
+  margin: 44px 0;
+}
+.single h1,
+.page-head h1 {
+  font-weight: 550;
+  font-size: clamp(36px, 4.1vw, 60px);
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+  margin: 18px 0;
+}
+.single dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 22px;
+  border-bottom: 1px solid var(--line);
+  padding: 10px 0;
+}
+.single dd {
+  text-align: right;
+  margin: 0;
+}
+.single small {
+  display: block;
+  margin-top: 10px;
+}
+.single .object {
+  aspect-ratio: 1;
+}
+.single .away,
+.fit-start button {
+  background: #1548c9;
+  color: white;
+  border: 0;
+  border-radius: 0;
+  padding: 13px 18px;
+  cursor: pointer;
+}
+.single .away:hover,
+.fit-start button:hover {
+  background: #113997;
+}
+.fit-start {
+  background: #f0f2f3;
+  padding: clamp(22px, 3vw, 48px);
+  grid-template-columns: 1fr 1.3fr;
+  gap: 14px 5%;
+}
+.fit-start p {
+  margin: 12px 0 0;
+  max-width: 40ch;
+}
+.fit-start form {
+  display: flex;
+  gap: 12px;
+  align-items: end;
+}
+.fit-start label {
+  font-size: 14px;
+  flex: 1;
+  min-width: 0;
+}
+.fit-start input {
+  width: 100%;
+  border: 1px solid #bcc2c4;
+  font-size: 16px;
+  padding: 12px;
+  margin-top: 6px;
+  height: 48px;
+  background: white;
+}
+.fit-start button {
+  height: 48px;
+}
+.fit-start > a {
+  grid-column: 2;
+  font-size: 14px;
+}
+#home .directory {
+  border: 0;
+  margin: 0;
+}
+#home .directory a:first-child {
+  padding-top: 6px;
+}
+footer {
+  margin-top: 68px;
+}
+@media (max-width: 1000px) {
+  .selection {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .fit-start {
+    grid-template-columns: 1fr;
+  }
+  .fit-start > a {
+    grid-column: 1;
+  }
+  #home .quick {
+    gap: 4px 16px;
+  }
+  #home .quick a {
+    font-size: 14px;
+  }
+  #home .room {
+    aspect-ratio: 1.25;
+  }
+}
+@media (max-width: 780px) {
+  header {
+    position: relative;
+    align-items: start;
+    padding: 18px 0 12px;
+    gap: 13px;
+  }
+  header nav {
+    display: flex;
+    width: 100%;
+    justify-content: flex-start;
+    gap: clamp(12px, 5vw, 32px);
+    font-size: 14px;
+  }
+  header nav a {
+    padding: 5px 0;
+  }
+  header nav .find-link {
+    position: absolute;
+    right: 0;
+    top: 15px;
+    font-size: 13px;
+  }
+  header .brand {
+    font-size: 21px;
+    gap: 6px;
+  }
+  header .brand svg {
+    width: 22px;
+    height: 22px;
+  }
+  #home .room-cover,
+  .single,
+  .feature,
+  .spaces,
+  .spaces.pair {
+    grid-template-columns: 1fr;
+    gap: 22px;
+    margin: 32px 0;
+  }
+  #home .intro {
+    padding: 0;
+  }
+  #home h1 {
+    font-size: clamp(42px, 11vw, 63px);
+    margin-bottom: 16px;
+  }
+  #home .intro p {
+    font-size: 16px;
+    max-width: 46ch;
+  }
+  #home .quick {
+    margin-top: 15px;
+    gap: 6px 20px;
+  }
+  #home .quick a {
+    font-size: 15px;
+  }
+  #home .room {
+    aspect-ratio: 1.48;
+  }
+  .hero-scene span,
+  .hero-scene small {
+    font-size: 12px;
+  }
+  .section-title {
+    margin: 40px 0 19px;
+    flex-wrap: wrap;
+    padding-top: 16px;
+    gap: 8px;
+  }
+  .section-title a {
+    font-size: 14px;
+  }
+  .section-title h2 {
+    font-size: 24px;
+  }
+  .feature p {
+    font-size: 16px;
+  }
+  .selection {
+    gap: 24px 12px;
+  }
+  .selection span {
+    font-size: 13px;
+  }
+  .fit-start {
+    margin: 38px 0;
+  }
+  .fit-start form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .fit-start button {
+    grid-column: 1/-1;
+  }
+  .single .object {
+    aspect-ratio: 1.5;
+  }
+  .gear .object {
+    aspect-ratio: 1.8;
+  }
+  footer {
+    margin-top: 46px;
+  }
+}
+@media (max-width: 380px) {
+  header .brand {
+    font-size: 18px;
+  }
+  header nav {
+    gap: 12px;
+    font-size: 13px;
+  }
+  header nav .find-link {
+    font-size: 12px;
+  }
+  #home .quick a {
+    font-size: 14px;
+  }
+  #home .quick {
+    gap: 12px;
+  }
+}
+#finder .listing {
+  white-space: normal;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+#finder .gallery .listing {
+  font-size: 14px;
+}
+.hero-scene small {
+  font-family: inherit;
+}
+@media (max-width: 330px) {
+  .hero-scene span {
+    display: block;
+  }
+  .hero-scene small {
+    display: block;
+    margin-top: 2px;
   }
 }

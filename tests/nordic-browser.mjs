@@ -63,14 +63,44 @@ try {
       const start = (await listen(server)) + prefix;
       await page.setViewportSize({ width: 1280, height: 910 });
       await page.goto(start);
-      await expect(page.locator('#home h1')).toContainText('Strength');
+      await expect(page.locator('#home h1')).toContainText(/A home you\s*can move in/);
       await expect(page.locator('img.room')).toHaveJSProperty('complete', true);
       assert.ok(await page.locator('img.room').evaluate((img) => img.naturalWidth > 0));
       if (prefix === '/') await shot('nordic-home');
       await click('#index a:first-child');
       await expect(page.locator('.ladder-item')).toHaveCount(14);
       await expect(page.locator('#measure')).toBeVisible();
-      await expect(page.locator('#view-mode')).toBeHidden();
+      await expect(page.locator('#view-mode')).toBeVisible();
+      await expect(page.locator('#model-list')).toHaveClass('gallery');
+      await click('[data-layout="specs"]');
+      await expect(page.locator('#model-list .ceiling').first()).toBeVisible();
+      await click('[data-layout="gallery"]');
+      await click('.model h3 a[href$="item-benchk-700"]');
+      await page.reload();
+      await expect(page.locator('h1')).toHaveText('BenchK 700');
+      await expect(page.locator('[data-retailer]')).toHaveAttribute('href', site.ladder.products[0].url);
+      await page.evaluate(() => {
+        window.events = [];
+        document.addEventListener('scandinavian:catalog', (e) => window.events.push(e.detail));
+        document.querySelector('[data-retailer]').addEventListener('click', (e) => e.preventDefault());
+      });
+      await click('[data-retailer]');
+      const events = await page.evaluate(() => window.events);
+      assert.equal(events.length, 1);
+      assert.equal(events[0].product, 'item-benchk-700');
+      await page.goto(start);
+      await page.fill('#quick-fit [name=ceiling]', '96');
+      await page.fill('#quick-fit [name=width]', '48');
+      await click('#quick-fit button');
+      await expect(page.locator('#found')).toHaveText('1 model meets your checks');
+      await expect(page.locator('.ladder-item:visible')).toHaveCount(1);
+      await expect(page.locator('.ladder-item:visible')).toContainText('221W');
+      await click('#unverified');
+      await expect(page.locator('.ladder-item:visible')).toHaveCount(12);
+      await click('#excluded');
+      await expect(page.locator('.ladder-item:visible')).toHaveCount(14);
+      await click('#measure button[type=reset]');
+      await expect(page.locator('#found')).toHaveText('All 14 models');
       await page.selectOption('#sort-ladders', 'price');
       await click('header a[href$="equipment"]');
       await click('.directory a[href$="home-gym-budget"]');
@@ -108,7 +138,12 @@ try {
       const pdf = await page.request.get(start + 'ladder.journal.pdf');
       assert.equal((await pdf.body()).subarray(0, 5).toString(), '%PDF-');
       await page.setViewportSize({ width: 375, height: 800 });
-      for (const slug of ['', ...site.pages.map((p) => p.slug)]) {
+      for (const slug of [
+        '',
+        ...[...built.keys()]
+          .filter((x) => x.endsWith('.html') && !['404.html', 'index.html'].includes(x))
+          .map((x) => x.slice(0, -5)),
+      ]) {
         const res = await page.goto(start + slug);
         assert.equal(res.status(), 200);
         await expect(page.locator('h1')).toHaveCount(1);

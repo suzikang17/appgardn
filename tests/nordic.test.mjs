@@ -29,7 +29,9 @@ test('Studio discovers a site folder and saves changes to the same file', async 
 });
 test('a clean checkout serves the catalog without local media or a misleading photo credit', async () => {
   const clean = Object.fromEntries(
-    Object.entries(assets).filter(([name]) => !name.endsWith('.webp') || name === 'nordic.room.webp'),
+    Object.entries(assets).filter(
+      ([name]) => !name.endsWith('.webp') || /^nordic\.(room|bedroom|office|studio)\.webp$/.test(name),
+    ),
   );
   const original = await load('swedish-ladder-finder');
   const source = structuredClone(original);
@@ -69,7 +71,10 @@ test('public site ships the illustration and journal, no preview-only seller ass
         name + ' → ' + link,
       );
   }
-  assert.equal((production.get('sitemap.xml').match(/<loc>/g) || []).length, site.pages.length + 1);
+  assert.equal(
+    (production.get('sitemap.xml').match(/<loc>/g) || []).length,
+    site.pages.length + 1 + 3 + site.ladder.products.length + site.nordic.products.length,
+  );
 });
 test('catalog and navigation fail safely before a broken release', () => {
   const bad = structuredClone(site);
@@ -89,10 +94,7 @@ test('www is preflighted independently and redirects preserve deep links', async
     [site.domain, 'www.' + site.domain],
   );
   const route = (await import('data:text/javascript,' + encodeURIComponent(redirectModule))).default;
-  const result = await route.fetch(
-    new Request('https://www.' + site.domain + '/movement?tag=test'),
-    cf.vars,
-  );
+  const result = await route.fetch(new Request('https://www.' + site.domain + '/movement?tag=test'), cf.vars);
   assert.equal(result.status, 301);
   assert.equal(result.headers.get('location'), 'https://' + site.domain + '/movement?tag=test');
   const inventory = async () => ({
@@ -135,4 +137,42 @@ test('Search Console combines page variants, ignores other properties, omits que
   });
   assert.throws(() => parsePages(csv, 'https://empty.example/'), /No pages/);
   assert.throws(() => parsePages(csv.replace('2,8,', '-1,8,'), 'https://site.example/'), /totals/);
+});
+
+test('public product photos require a dedicated approved asset and never expose local filenames', () => {
+  const name = 'nordic.item-benchk-700.webp';
+  const result = files(site, { ...assets, [name]: assets['nordic.room.webp'] });
+  assert.ok(result.has(name));
+  assert.match(result.get('item-benchk-700.html'), /nordic\.item-benchk-700\.webp/);
+  assert.doesNotMatch(result.get('item-benchk-700.html'), /ladder\.benchk-700\.webp/);
+});
+test('the production click counter accepts only known identifiers and respects opt-outs', async () => {
+  const { clickWorker } = await import('../sites/scandinavian-fit/clicks.mjs');
+  const module = clickWorker(site).replace(
+    "'./redirect.mjs'",
+    JSON.stringify('data:text/javascript,' + encodeURIComponent(redirectModule)),
+  );
+  const worker = (await import('data:text/javascript,' + encodeURIComponent(module))).default;
+  const records = [];
+  const env = { ...config(site).vars, CATALOG: { writeDataPoint: (record) => records.push(record) } };
+  const origin = 'https://' + site.domain;
+  const send = async (body, headers = {}) =>
+    worker.fetch(
+      new Request(origin + '/catalog-click', {
+        method: 'POST',
+        headers: { Origin: origin, 'Content-Length': String(body.length), ...headers },
+        body,
+      }),
+      env,
+    );
+  const key = 'item-benchk-700|swedish-ladders';
+  assert.equal((await send(key)).status, 204);
+  for (const headers of [{ Origin: 'https://example.com' }, { 'Sec-GPC': '1' }, { DNT: '1' }])
+    assert.equal((await send(key, headers)).status, 400);
+  assert.equal((await send('unlisted|swedish-ladders')).status, 400);
+  assert.equal((await send(key + '|96')).status, 400);
+  assert.deepEqual(records, [
+    { indexes: ['item-benchk-700'], blobs: ['item-benchk-700', 'peakpilates.com', 'swedish-ladders'] },
+  ]);
+  assert.equal(config({ ...site, target: 'garden' }).analytics_engine_datasets, undefined);
 });

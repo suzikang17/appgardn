@@ -1,3 +1,4 @@
+import { clickWorker } from '../../sites/scandinavian-fit/clicks.mjs';
 import { readFile, mkdir, writeFile, readdir, rename, mkdtemp, rm } from 'node:fs/promises';
 import { lstatSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -13,7 +14,15 @@ export const root = fileURLToPath(new URL('../../', import.meta.url));
 export const dataDir = path.join(root, 'sites');
 const scandinavianDir = path.join(dataDir, 'scandinavian-fit');
 const studioDir = path.join(root, 'studio');
-const siteAssets = ['nordic.room.webp', 'nordic.css', 'nordic.js'];
+const siteAssets = [
+  'nordic.room.webp',
+  'nordic.office.webp',
+  'nordic.bedroom.webp',
+  'nordic.studio.webp',
+  'nordic.css',
+  'nordic.js',
+  ...(await readdir(scandinavianDir)).filter((name) => /^nordic\.item-[a-z0-9-]+\.webp$/.test(name)),
+];
 export const assets = Object.fromEntries(
   await Promise.all(
     [
@@ -101,14 +110,18 @@ export function config(s) {
   const { worker, upstream } = address(s);
   const legacy = s.target === 'domain' && s.redirectWorkers === true;
   const www = s.target === 'domain' && s.redirectWww === true;
-  const redirect = legacy || www;
+  const clicks = !!s.nordic && s.target === 'domain' && s.domain === 'scandinavian.fit';
+  const redirect = legacy || www || clicks;
   return {
     name: worker,
     compatibility_date: '2026-12-01',
     workers_dev: s.target !== 'domain' || legacy,
     ...(redirect
       ? {
-          main: 'redirect.mjs',
+          main: clicks ? 'catalog.mjs' : 'redirect.mjs',
+          ...(clicks
+            ? { analytics_engine_datasets: [{ binding: 'CATALOG', dataset: 'scandinavian_fit_clicks' }] }
+            : {}),
           vars: {
             ...(legacy ? { LEGACY_HOST: new URL(upstream).hostname } : {}),
             ...(www ? { WWW_HOST: 'www.' + s.domain } : {}),
@@ -140,6 +153,7 @@ export async function build(s, dir = path.join(root, 'dist', 'sites')) {
   try {
     await mkdir(path.join(stage, 'dist'));
     for (const [name, body] of files(s, assets)) await writeFile(path.join(stage, 'dist', name), body);
+    if (config(s).main === 'catalog.mjs') await writeFile(path.join(stage, 'catalog.mjs'), clickWorker(s));
     if (config(s).main) await writeFile(path.join(stage, 'redirect.mjs'), redirectModule);
     await writeFile(path.join(stage, 'wrangler.json'), JSON.stringify(config(s), null, 2) + '\n');
     await rm(dest, { force: true, recursive: true });

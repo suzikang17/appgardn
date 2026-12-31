@@ -93,9 +93,7 @@ export function studio(dir = dataDir, release = deploy, creator = generate) {
         }
         if (route === '/api/ideas') {
           const file =
-            dir === dataDir
-              ? path.join(root, '.appgardn/ideas/board.json')
-              : path.join(dir, '.ideas.json');
+            dir === dataDir ? path.join(root, '.appgardn/ideas/board.json') : path.join(dir, '.ideas.json');
           try {
             return send(200, JSON.parse(await readFile(file, 'utf8')));
           } catch (e) {
@@ -144,7 +142,11 @@ export function studio(dir = dataDir, release = deploy, creator = generate) {
           );
         if (route === '/api/sites') return send(200, await list(dir));
         const file = route === '/' ? 'index.html' : route.slice(1);
-        if (file === 'sites/scandinavian-fit/nordic.mjs' || file === 'studio/ladder.mjs')
+        if (
+          file === 'sites/scandinavian-fit/nordic.mjs' ||
+          file === 'sites/scandinavian-fit/collection.mjs' ||
+          file === 'studio/ladder.mjs'
+        )
           return send(200, await readFile(path.join(root, file)), file);
         if (ui.includes(file)) return send(200, await readFile(path.join(root, 'studio', file)), file);
         const match = route.match(/^\/preview\/([a-f0-9-]+)\/([a-z0-9.-]*)$/);
@@ -270,7 +272,7 @@ export function studio(dir = dataDir, release = deploy, creator = generate) {
         }
         if (route === '/api/save') {
           await save(site, previous, dir);
-          return send(200, { message: 'Saved to sites/' + path.relative(dir,sitePath(site.slug,dir)) });
+          return send(200, { message: 'Saved to sites/' + path.relative(dir, sitePath(site.slug, dir)) });
         }
         if (['/api/build', '/api/check', '/api/publish'].includes(route)) {
           if (JSON.stringify(await load(site.slug, dir)) !== JSON.stringify(site))

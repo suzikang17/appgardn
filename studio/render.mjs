@@ -1,3 +1,4 @@
+import { expandCatalog } from '../sites/scandinavian-fit/collection.mjs';
 import { palettes, address, validate } from './model.mjs';
 import { ladder, ladderMark } from './ladder.mjs';
 import { nordic, nordicArticle } from '../sites/scandinavian-fit/nordic.mjs';
@@ -36,10 +37,7 @@ function article(p, s, root) {
     .join('')}
   ${s.ladder ? '<a class="cta" href="' + root + '#finder">Check your room →</a> ' : ''}${s.finder ? '<a class="cta" href="' + root + '#finder">Compare stands →</a> ' : ''}${button(p.link, s.ladder ? 'View source' : 'Visit resource')}${next !== p ? `<a class="next" href="${root}${next.slug}">Next &nbsp; / &nbsp; ${esc(next.title)} →</a>` : ''}</article>`;
 }
-export function render(
-  s,
-  { root = address(s).base, page = null, missing = false, preview = false } = {},
-) {
+export function render(s, { root = address(s).base, page = null, missing = false, preview = false } = {}) {
   const { url } = address(s);
   const canonical = url + (page?.slug ?? '');
   const title = missing
@@ -47,7 +45,7 @@ export function render(
     : page
       ? page.title + ' — ' + s.name
       : s.nordic
-        ? s.name + ' | Bodyweight training and equipment for home'
+        ? s.name + ' | A home you can move in'
         : s.finder
           ? 'Record Player Stands with Vinyl Storage | ' + s.name
           : s.ladder
@@ -126,6 +124,7 @@ export function files(s, assets, previewRoot) {
       s.ladder = { ...s.ladder, coverModel: undefined };
     }
   }
+  if (s.nordic) s = expandCatalog(s, assets);
   const photos = new Set(s.ladder?.products.map((p) => p.photo).filter(Boolean));
   if (s.nordic) for (const p of s.nordic.products) if (p.photo) photos.add(p.photo);
   for (const photo of photos) if (!assets[photo]) throw Error('Missing product image ' + photo);
@@ -141,9 +140,7 @@ export function files(s, assets, previewRoot) {
     ],
     [
       'robots.txt',
-      previewRoot
-        ? 'User-agent: *\nDisallow: /\n'
-        : `User-agent: *\nAllow: /\nSitemap: ${url}sitemap.xml\n`,
+      previewRoot ? 'User-agent: *\nDisallow: /\n' : `User-agent: *\nAllow: /\nSitemap: ${url}sitemap.xml\n`,
     ],
     [
       'icon.svg',
@@ -160,7 +157,8 @@ export function files(s, assets, previewRoot) {
         (!key.startsWith('nordic.') ||
           (s.nordic &&
             (!key.endsWith('.webp') ||
-              key === 'nordic.room.webp' ||
+              /^nordic\.(room|bedroom|office|studio)\.webp$/.test(key) ||
+              Object.values(s.approved).includes(key) ||
               (previewRoot && photos.has(key))))) &&
         (!s.nordic ||
           !key.startsWith('ladder.') ||

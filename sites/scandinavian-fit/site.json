@@ -1,7 +1,7 @@
 {
   "name": "scandinavian.fit",
   "slug": "scandinavian-fit",
-  "description": "Make sense of a workout, choose equipment you’ll use and keep a record of your training.",
+  "description": "A stretch while the kettle boils. A few squats between calls. Make room for movement in the places you already spend your day.",
   "namespace": "sk",
   "target": "domain",
   "account": "appgardn",
@@ -54,9 +54,9 @@
     },
     {
       "slug": "movement",
-      "title": "How to read a workout",
+      "title": "Movement throughout the day",
       "category": "Movement",
-      "summary": "One complete movement is a rep. A group of reps is a set. Try changing the numbers below to see what a line like 3 × 8 means.",
+      "summary": "Start with a chair, a clear wall or the counter. Choose a movement you can return to between everyday tasks.",
       "body": "## What about a hold?\n\nA little “s” changes the unit. For 3 × 20 s, hold the position for 20 seconds each time, with a break between holds. That’s one minute of work in total. The time you rest is separate.\n\n## What if it says “each side”?\n\nFor 2 × 5 each side, one set includes five on the left and five on the right. That’s ten per side over the two sets.",
       "link": "https://health.clevelandclinic.org/workout-routine"
     },
@@ -72,7 +72,7 @@
       "slug": "interiors",
       "title": "A living room with wall bars",
       "category": "Interiors",
-      "summary": "One wall, a pair of low handles and a room that still feels like home. Explore the objects in this illustrated room study.",
+      "summary": "A clear stretch of floor and a pair of handles that slip under the bench. Explore similar pieces for your living room.",
       "body": "## Begin with the room at rest\n\nWhat do you want to see from the sofa? Put the largest piece in that sightline on paper first. A pale ladder repeats the window frame. The darker bar picks up the small details on the shelves.\n\n## Give loose pieces a home\n\nA cloth basket under a bench can hold straps and a folded towel. Measure the actual handles before buying storage. The difference between 24 cm and 50 cm is the difference between a drawer and a cupboard.\n\n## Keep a second floor plan\n\nSketch the room once as it looks on an ordinary morning and again with the floor cleared for practice. A coffee table that has nowhere to go is a better reason to change the plan than a mismatched wood finish.",
       "link": ""
     },
@@ -86,9 +86,9 @@
     },
     {
       "slug": "guides",
-      "title": "Field guides",
+      "title": "The art of training at home",
       "category": "Guides",
-      "summary": "Short answers to the questions that come up before you buy equipment or start a session.",
+      "summary": "Find a place to move, plan a setup and choose what belongs in it.",
       "body": "",
       "link": ""
     },
@@ -153,7 +153,7 @@
       "title": "How we compare equipment",
       "category": "About",
       "summary": "We look for the details that a product photo can hide. Our comparisons use published specifications, manuals and seller listings. We have not tested the products ourselves.",
-      "body": "## What we look for\n\nOn a ladder, we want to know whether the quoted width includes the pull-up bar. On a pair of rings, we separate the grip thickness from the length of the straps. On parallettes, we care about usable handle length as well as the space the feet take up.\n\n## Where the numbers come from\n\nUse the listing and source links to check a measurement. Prices are snapshots for the configuration described. Shipping, tax and local availability can change what you pay. If we couldn’t confirm a detail, we flag it or leave it blank.\n\n## What owner feedback means\n\nSome sellers publish reviews across multiple configurations. Where we summarize comments, we show how many we read. We don’t turn those samples into product ratings.\n\n## The name\n\nScandinavian design is our starting point. We include equipment from many countries. Look at each maker’s listing for where a product was made.",
+      "body": "## What we look for\n\nOn a ladder, we want to know whether the quoted width includes the pull-up bar. On a pair of rings, we separate the grip thickness from the length of the straps. On parallettes, we care about usable handle length as well as the space the feet take up.\n\n## Where the numbers come from\n\nUse the listing and source links to check a measurement. Prices are snapshots for the configuration described. Shipping, tax and local availability can change what you pay. If we couldn’t confirm a detail, we flag it or leave it blank.\n\n## What owner feedback means\n\nSome sellers publish reviews across multiple configurations. Where we summarize comments, we show how many we read. We don’t turn those samples into product ratings.\n\n## The name\n\nScandinavian design is our starting point. We include equipment from many countries. Look at each maker’s listing for where a product was made.\n\n## Retailer links\n\nWe count clicks to retailers by product, seller and page to understand which listings people use. Our counter works without cookies and leaves out room measurements and visitor identifiers. Clicks tell us which links were followed. Only a retailer can confirm a purchase.",
       "link": ""
     },
     {
@@ -162,6 +162,14 @@
       "category": "Equipment",
       "summary": "What would it cost to put together a small home gym? Build a shortlist from the equipment guide and compare the costs of a few different setups.",
       "body": "## Start with one movement\n\nIf you want floor handles, choose a single pair of parallettes first. Try replacing one model with another before adding anything else to your list. The cheapest item is often the one you decide to leave out.\n\n## What the total leaves out\n\nAllow for delivery, tax, fixings, professional installation and any required supports. The planner adds the advertised prices for individual items. It doesn’t check whether products can be used together. Verify mounting and accessory compatibility directly with the manufacturers.",
+      "link": ""
+    },
+    {
+      "slug": "movement-at-home",
+      "title": "A few minutes at a time",
+      "category": "Everyday movement",
+      "summary": "The kettle, a phone call and the evening news can all remind you to move.",
+      "body": "## While the kettle boils\n\nChoose a clear spot away from the stove. A stable counter gives you something to hold for a few gentle calf raises. You can leave the rest of the kitchen exactly as it is.\n\n## Between calls\n\nTry standing up from a sturdy, stationary chair and sitting down again. It helps to have enough space to stand without nudging a desk or rolling a chair out of the way. Leave that space clear for the next call.\n\n## At the end of the day\n\nBefore settling in on the sofa, try a few wall press-ups. Keep a small section of wall free of frames and hooks. If you prefer a floor exercise, store the mat where you can reach it without moving the furniture.\n\n## Start with one room\n\nPick the moment you already repeat. Try it for a week. If you keep shifting the same table, move the table. If a piece of equipment would help, measure its home first.",
       "link": ""
     }
   ],
